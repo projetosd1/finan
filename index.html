@@ -48,6 +48,10 @@ nav button span{display:block;font-size:20px}nav .on{color:var(--t);font-weight:
 .mg{max-width:82%;padding:10px 14px;border-radius:20px 20px 20px 5px;background:var(--b);margin:6px 0;white-space:pre-wrap}
 .mg.me{margin-left:auto;background:var(--t);color:#fff;border-radius:20px 20px 5px 20px}
 table{border-collapse:collapse;font-size:13px}td{border:1px solid var(--l);padding:3px 6px;white-space:nowrap}
+.chip{background:#fff;color:var(--t);border:1.5px solid var(--t);margin:4px 6px 4px 0}
+.ca{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--l)}
+#cv{padding-bottom:150px}
+.mg{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -67,7 +71,7 @@ const SEC=[
 ['fixas','Fixas (mensal)','Gastos que se repetem todo mês.'],
 ['variaveis','Variáveis (semanal)','Gastos que mudam. O valor é por semana e o app multiplica por 4.'],
 ['sazonais','Sazonais (anual)','Gastos de uma vez por ano. O app divide por 12 para você se preparar.']];
-const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],pat:{ini:0,mes:0,meses:240,taxa:4}});
+const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],proxima:{data:'',hora:'',obs:''},pat:{ini:0,mes:0,meses:240,taxa:4}});
 const sum=a=>(a||[]).reduce((s,x)=>s+(+x.v||0),0);
 let D,CID,timer;
 
@@ -103,33 +107,77 @@ const bindOut=()=>{$('#out').onclick=async()=>{await sb.auth.signOut();location.
 
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
 const mail=t=>slug(t)+'@clientes.app';
-function login(msg='',mode='in'){
- const up=mode==='up';
- app.innerHTML=`<main><div class=h><b>Minha Fotografia Financeira</b></div><div class=s>${up?'<label>Nome<input id=n autocomplete=given-name></label><label>Sobrenome<input id=sn autocomplete=family-name></label>':'<label>Nome e sobrenome<input id=n autocomplete=username></label>'}<label>Senha${up?' (mínimo 6 caracteres)':''}<input id=p type=password autocomplete=${up?'new-password':'current-password'}></label><button id=go style="width:100%;margin-top:12px">${up?'Criar minha conta':'Entrar'}</button><p class=m id=er>${esc(msg)}</p><button class=link id=sw>${up?'Já tenho conta. Entrar':'Primeiro acesso? Criar conta'}</button></div></main>`;
- $('#sw').onclick=()=>login('',up?'in':'up');
- $('#go').onclick=async()=>{const password=$('#p').value,n=$('#n').value.trim();
-  if(up){const sn=$('#sn').value.trim(),nome=n+' '+sn;
-   if(!n||!sn||password.length<6)return $('#er').textContent='Preencha nome, sobrenome e uma senha de 6+ caracteres.';
-   const{data,error}=await sb.auth.signUp({email:mail(nome),password,options:{data:{nome}}});
-   if(error)return $('#er').textContent=/registered|exists/i.test(error.message)?'Já existe um cliente com esse nome. Use outro sobrenome ou entre na sua conta.':'Não foi possível criar a conta: '+error.message;
-   return data.session?boot():login('Conta criada. Agora é só entrar.','in')}
-  if(!n||!password)return $('#er').textContent='Informe nome, sobrenome e senha.';
-  const{error}=await sb.auth.signInWithPassword({email:mail(n),password});
-  error?$('#er').textContent='Nome ou senha incorretos.':boot()}}
+
+// ===== Assistente Ricardo (chatbot) =====
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function chatShell(logged){app.innerHTML=`<main>${logged?hdr('Assistente Ricardo'):'<div class=h><b>Assistente Ricardo</b></div>'}<div id=cv></div><div id=ca class=ca></div></main>`;if(logged)bindOut()}
+function say(t,me){const d=document.createElement('div');d.className='mg'+(me?' me':'');d.textContent=t;$('#cv').appendChild(d);window.scrollTo(0,document.body.scrollHeight)}
+const bot=async t=>{await wait(350);say(t)};
+const chips=o=>new Promise(r=>{const a=$('#ca');a.innerHTML=o.map((x,i)=>`<button class=chip data-i="${i}">${esc(x)}</button>`).join('');a.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;a.innerHTML='';say(o[i],1);r(+i)}});
+const ask=(ph,type='text')=>new Promise(r=>{const a=$('#ca');a.innerHTML=`<div class=row><input id=ai type=${type} placeholder="${ph}" autocomplete=off><button id=as>Enviar</button></div>`;
+ const f=()=>{const v=$('#ai').value.trim();if(!v)return;a.innerHTML='';say(type==='password'?'••••••':v,1);r(v)};
+ $('#as').onclick=f;$('#ai').onkeydown=e=>e.key==='Enter'&&f();$('#ai').focus()});
+
+async function botStart(msg){
+ chatShell(false);
+ await bot(msg||'Olá! Eu sou o Assistente Ricardo 👋 Como posso te ajudar?');
+ (await chips(['Faça seu login','Crie seu cadastro']))?cadastroFlow():loginFlow()}
+
+async function loginFlow(){
+ await bot('Qual é o seu nome e sobrenome?');const n=await ask('Nome e sobrenome');
+ await bot('E a sua senha?');const p=await ask('Senha','password');
+ const{error}=await sb.auth.signInWithPassword({email:mail(n),password:p});
+ if(error){await bot('Não encontrei essa combinação de nome e senha 😕');return (await chips(['Tentar de novo','Criar cadastro']))?cadastroFlow():loginFlow()}
+ await boot()}
+
+async function cadastroFlow(){
+ await bot('Vamos lá! Qual é o seu primeiro nome?');const n=await ask('Nome');
+ await bot('E o sobrenome?');const sn=await ask('Sobrenome');
+ await bot('Agora crie uma senha com pelo menos 6 caracteres.');let p=await ask('Senha','password');
+ while(p.length<6){await bot('Essa senha ficou curta. Use 6 ou mais caracteres.');p=await ask('Senha','password')}
+ const nome=n+' '+sn;
+ const{data,error}=await sb.auth.signUp({email:mail(nome),password:p,options:{data:{nome}}});
+ if(error){await bot(/registered|exists/i.test(error.message)?'Já existe um cadastro com esse nome. Use outro sobrenome ou faça login.':'Não consegui criar o cadastro: '+error.message);return (await chips(['Tentar de novo','Fazer login']))?loginFlow():cadastroFlow()}
+ if(data.session)return boot();
+ await bot('Cadastro feito! Agora faça o seu login.');loginFlow()}
+
+async function loadD(){const{data}=await sb.from('snapshots').select('data').eq('client_id',ME.id).maybeSingle();D={...EMPTY(),...(data?.data||{})}}
+async function botMenu(first){
+ clean();chatShell(true);
+ const nome=ME.nome.split(' ')[0],adm=ME.role==='admin';
+ await bot(first?`Oi, ${nome}! Login feito com sucesso ✅`:`Posso ajudar com mais alguma coisa, ${nome}?`);
+ await bot('O que você quer ver?');
+ const O=adm?[['Entrar',()=>go('cli')],['Chamados de suporte',()=>go('sup')]]
+  :[['Entrar',()=>go('fotos')],['Próxima consulta',botConsulta],['Minha planilha',botPlanilha],['Meus arquivos',()=>go('arq')],['Falar com o suporte',()=>go('sup')]];
+ O[await chips(O.map(o=>o[0]))][1]()}
+async function botConsulta(){
+ await loadD();const c=D.proxima;
+ const dt=c&&c.data?new Date(c.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'';
+ await bot(dt?`Sua próxima consulta é ${dt}${c.hora?', às '+c.hora:''}.${c.obs?' '+c.obs:''}`:'Ainda não há consulta marcada. O Ricardo vai te avisar quando agendar.');
+ (await chips(['Voltar ao menu','Entrar']))?go('fotos'):botMenu()}
+async function botPlanilha(){
+ await loadD();const k=calc(D);
+ await bot(`Neste mês entram ${brl(k.e)} e ${k.sob>=0?'sobram':'faltam'} ${brl(Math.abs(k.sob))}. Sua margem está em ${k.m.toFixed(1)}% (a meta é 20%).`);
+ (await chips(['Abrir planilha completa','Voltar ao menu']))?botMenu():go('fotos')}
 
 async function boot(){
- const{data:{session}}=await sb.auth.getSession();if(!session)return login();
- const{data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
- if(!p){await sb.auth.signOut();return login('Não encontramos seu cadastro. Fale com o Ricardo.')}
- ME=p;go(p.role==='admin'?'cli':'fotos')}
+ const{data:{session}}=await sb.auth.getSession();if(!session)return botStart();
+ const u=session.user,get=()=>sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
+ let{data:p}=await get();
+ if(!p){const nome=u.user_metadata?.nome||u.email.split('@')[0];
+  await sb.from('profiles').upsert({id:u.id,nome,email:u.email,role:'client'},{onConflict:'id',ignoreDuplicates:true});
+  await sb.from('snapshots').upsert({client_id:u.id,data:{}},{onConflict:'client_id',ignoreDuplicates:true});
+  ({data:p}=await get())}
+ if(!p){await sb.auth.signOut();return botStart('Não foi possível carregar seu cadastro. Rode o supabase-final.sql no Supabase.')}
+ ME=p;botMenu(true)}
 
 let CH=[],ME;
-const CT=[['fotos','Fotografia','📊'],['arq','Arquivos','📁'],['sup','Suporte','💬']],AT=[['cli','Clientes','👥'],['sup','Suporte','💬']];
+const CT=[['bot','Assistente','🤖'],['fotos','Fotografia','📊'],['arq','Arquivos','📁'],['sup','Suporte','💬']],AT=[['bot','Assistente','🤖'],['cli','Clientes','👥'],['sup','Suporte','💬']];
 const clean=()=>{CH.forEach(c=>sb.removeChannel(c));CH=[]};
 function shell(tabs,cur,body){
  app.innerHTML=`<main>${body}</main><nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${k===cur?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function go(t){clean();({fotos:clientFotos,arq:clientArq,sup:()=>suporte(ME.role==='admin'),cli:adminList})[t]()}
+function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,arq:clientArq,sup:()=>suporte(ME.role==='admin'),cli:adminList})[t]()}
 
 async function clientFotos(){
  const id=ME.id;const{data}=await sb.from('snapshots').select('data').eq('client_id',id).maybeSingle();D={...EMPTY(),...(data?.data||{})};
@@ -193,7 +241,7 @@ function save(){clearTimeout(timer);$('#st').textContent='Salvando…';
 
 function editor(){
  return SEC.map(([k,t,h])=>`<div class=s><h3>${t}</h3><small>${h}</small>${D[k].map((r,i)=>`<div class=row><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n placeholder="Nome"><input type=number inputmode=decimal value="${r.v??''}" data-k=${k} data-i=${i} data-f=v placeholder="0"><button data-del="${k}:${i}" aria-label="Remover">✕</button></div>`).join('')}<button class=ghost data-add=${k}>+ Adicionar linha</button></div>`).join('')
- +`<div class=s><h3>Plano de ação</h3><small>Marque quando o cliente cumprir.</small>${D.plano.map((p,i)=>`<div class=pl><input type=checkbox data-pd=${i} ${p.done?'checked':''}><input value="${esc(p.t)}" data-pl=${i} placeholder="Próximo passo"><button class=link data-del="plano:${i}">✕</button></div>`).join('')}<button class=ghost data-add=plano>+ Adicionar passo</button></div>`
+ +`<div class=s><h3>Próxima consulta</h3><small>O cliente vê isso no Assistente.</small><input type=date id=pcd value="${D.proxima?.data||''}"><input type=time id=pch value="${D.proxima?.hora||''}"><input id=pco placeholder="Observação (ex.: ligação pelo Optum)" value="${esc(D.proxima?.obs||'')}"></div>`+`<div class=s><h3>Plano de ação</h3><small>Marque quando o cliente cumprir.</small>${D.plano.map((p,i)=>`<div class=pl><input type=checkbox data-pd=${i} ${p.done?'checked':''}><input value="${esc(p.t)}" data-pl=${i} placeholder="Próximo passo"><button class=link data-del="plano:${i}">✕</button></div>`).join('')}<button class=ghost data-add=plano>+ Adicionar passo</button></div>`
  +patCard(D.pat)}
 
 async function editClient(id,nome){
@@ -202,6 +250,7 @@ async function editClient(id,nome){
   shell(AT,'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button><p class=m id=st>Salvo ✓ (o cliente já vê)</p>${editor()}<div class=s><h3>Arquivos do cliente</h3><small>Tudo que você enviar aparece na aba Arquivos dele. Planilhas Excel abrem direto no app.</small><input type=file id=up multiple><div id=fl></div><div id=vw></div></div><div class=s><h3>Importar fotografia do Excel</h3><small>Lê a aba "Fotografia do mês" e preenche os blocos acima.</small><input type=file id=imp accept=".xlsx,.xls"></div><div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(D)}</div></div>`);
   bindOut();$('#back').onclick=()=>go('cli');
   showFiles($('#fl'),CID,true);
+  ['pcd','pch','pco'].forEach(i=>$('#'+i).oninput=()=>{D.proxima={data:$('#pcd').value,hora:$('#pch').value,obs:$('#pco').value};save()});
   $('#up').onchange=async e=>{for(const f of e.target.files)await BK().upload(CID+'/'+Date.now()+'_'+f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_'),f);showFiles($('#fl'),CID,true)};
   $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer());D={...D,...importFoto(wb.Sheets[wb.SheetNames.find(n=>/fotografia/i.test(n))||wb.SheetNames[0]])};draw();save()};
   bindPat(v=>{D.pat={ini:+v.ini||0,mes:+v.mes||0,meses:+v.meses||0,taxa:+v.taxa||0};save()});
