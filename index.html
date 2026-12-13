@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-title" content="Minha Fotografia">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <title>Minha Fotografia Financeira</title>
 <style>
@@ -315,9 +318,18 @@ const bindOut=()=>{$('#out').onclick=async()=>{await sb.auth.signOut();location.
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
 const mail=t=>slug(t)+'@clientes.app';
 
+// ===== Instalar na tela de início =====
+let PROMPT;const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e});
+addEventListener('appinstalled',()=>$('#inst')?.remove());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function instalar(){
+ if(PROMPT){PROMPT.prompt();await PROMPT.userChoice;PROMPT=null;return}
+ alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone: abra este link no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".')}
+
 // ===== Assistente Ricardo (chatbot) =====
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function chatShell(logged){app.innerHTML=`<main>${logged?hdr('Assistente Ricardo'):'<div class=h><b>Assistente Ricardo</b></div>'}<div id=cv></div><div id=ca class=ca></div></main>`;if(logged)bindOut()}
+function chatShell(logged){app.innerHTML=`<main>${logged?hdr('Assistente Ricardo'):'<div class=h><b>Assistente Ricardo</b></div>'}${instalado()?'':'<button class=ghost id=inst>📲 Instalar na tela de início</button>'}<div id=cv></div><div id=ca class=ca></div></main>`;if(logged)bindOut();if($('#inst'))$('#inst').onclick=instalar}
 function say(t,me){const d=document.createElement('div');d.className='mg'+(me?' me':'');d.textContent=t;$('#cv').appendChild(d);window.scrollTo(0,document.body.scrollHeight)}
 const bot=async t=>{await wait(350);say(t)};
 const chips=o=>new Promise(r=>{const a=$('#ca');a.innerHTML=o.map((x,i)=>`<button class=chip data-i="${i}">${esc(x)}</button>`).join('');a.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;a.innerHTML='';say(o[i],1);r(+i)}});
@@ -355,7 +367,7 @@ async function botMenu(first){
  await bot(first?`Oi, ${nome}! Login feito com sucesso ✅`:`Posso ajudar com mais alguma coisa, ${nome}?`);
  await bot('O que você quer ver?');
  const O=ME.role==='client'?[['🚪 Entrar',()=>go('fotos')],['📅 Consulta',botConsulta],['📊 Minha planilha',botPlanilha],['📈 Minha evolução',()=>go('evo')],['💬 Falar com o Ricardo',()=>go('msg')],['📁 Meus arquivos',()=>go('arq')],['🎫 Abrir chamado',()=>go('sup')]]
-  :ME.role==='owner'?[['🚪 Entrar',()=>go('cli')],['📅 Agenda',()=>go('agenda')],['💬 Mensagens',()=>go('inbox')],['🎫 Chamados',()=>go('sup')]]:[['🚪 Entrar',()=>go('cli')],['📅 Agenda',()=>go('agenda')],['💬 Mensagens',()=>go('inbox')]];
+  :[['🚪 Entrar',()=>go('cli')],['📅 Agenda',()=>go('agenda')],['💬 Mensagens',()=>go('inbox')],[ME.role==='owner'?'🎫 Chamados':'🎫 Abrir chamado',()=>go('sup')]];
  O[await chips(O.map(o=>o[0]))][1]()}
 async function botConsulta(){
  const r=await proxima(ME.id);
@@ -374,11 +386,11 @@ async function boot(){
   await sb.from('profiles').upsert({id:u.id,nome,email:u.email,role:'client'},{onConflict:'id',ignoreDuplicates:true});
   await sb.from('snapshots').upsert({client_id:u.id,data:{}},{onConflict:'client_id',ignoreDuplicates:true});
   ({data:p}=await get())}
- if(!p){await sb.auth.signOut();return botStart('Não foi possível carregar seu cadastro. Rode o supabase-final.sql no Supabase.')}
+ if(!p){await sb.auth.signOut();return botStart('Não foi possível carregar seu cadastro. Rode o supabase-completo.sql no Supabase.')}
  ME=p;botMenu(true)}
 
 let CH=[],ME,STOP;
-const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['evo','Evolução','📈'],['msg','Mensagens','💬'],['arq','Arquivos','📁'],['sup','Chamado','🎫']],AT=[['bot','Início','🤖'],['cli','Clientes','👥'],['agenda','Agenda','📅'],['inbox','Mensagens','💬']],OT=[...AT,['sup','Chamados','🎫']];
+const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['evo','Evolução','📈'],['msg','Mensagens','💬'],['arq','Arquivos','📁'],['sup','Chamado','🎫']],ST=[['bot','Início','🤖'],['cli','Clientes','👥'],['agenda','Agenda','📅'],['inbox','Mensagens','💬']],AT=[...ST,['sup','Chamado','🎫']],OT=[...ST,['sup','Chamados','🎫']];
 const TB=()=>ME.role==='client'?CT:ME.role==='owner'?OT:AT;
 const clean=()=>{STOP&&STOP();STOP=null;CH.forEach(c=>sb.removeChannel(c));CH=[];MSG=null};
 function shell(tabs,cur,body){
@@ -418,7 +430,7 @@ function importFoto(ws){
  return out}
 
 function chamadoForm(){
- shell(CT,'sup',`${hdr('Abrir chamado')}<div class=s id=cf><h3>Como podemos ajudar? 🛟</h3><small>Conte o que aconteceu e o Ricardo vai cuidar do resto.</small><input id=ta placeholder="Assunto"><textarea id=tm rows=6 placeholder="Descreva o que você precisa"></textarea><button id=tn class=btn>Enviar chamado</button><p id=er class=m></p></div>`);
+ shell(TB(),'sup',`${hdr('Abrir chamado')}<div class=s id=cf><h3>Como podemos ajudar? 🛟</h3><small>Conte o que aconteceu e o suporte vai cuidar do resto.</small><input id=ta placeholder="Assunto"><textarea id=tm rows=6 placeholder="Descreva o que você precisa"></textarea><button id=tn class=btn>Enviar chamado</button><p id=er class=m></p></div>`);
  bindOut();
  $('#tn').onclick=async()=>{const a=$('#ta').value.trim(),m=$('#tm').value.trim();
   if(!a||!m)return $('#er').textContent='Preencha o assunto e a mensagem.';
