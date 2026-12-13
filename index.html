@@ -116,7 +116,7 @@ const bot=async t=>{await wait(350);say(t)};
 const chips=o=>new Promise(r=>{const a=$('#ca');a.innerHTML=o.map((x,i)=>`<button class=chip data-i="${i}">${esc(x)}</button>`).join('');a.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;a.innerHTML='';say(o[i],1);r(+i)}});
 const ask=(ph,type='text')=>new Promise(r=>{const a=$('#ca');a.innerHTML=`<div class=row><input id=ai type=${type} placeholder="${ph}" autocomplete=off><button id=as>Enviar</button></div>`;
  const f=()=>{const v=$('#ai').value.trim();if(!v)return;a.innerHTML='';say(type==='password'?'••••••':v,1);r(v)};
- $('#as').onclick=f;$('#ai').onkeydown=e=>e.key==='Enter'&&f();$('#ai').focus()});
+ $('#as').onclick=f;$('#ai').onkeydown=e=>{if(e.key==='Enter')f()};$('#ai').focus()});
 
 async function botStart(msg){
  chatShell(false);
