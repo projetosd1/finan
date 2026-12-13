@@ -54,7 +54,7 @@ table{border-collapse:collapse;font-size:13px}td{border:1px solid var(--l);paddi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // === CONFIGURE AQUI (Supabase > Project Settings > API) ===
-const URL_SB='COLE_AQUI_A_URL_DO_PROJETO', KEY='COLE_AQUI_A_CHAVE_ANON_PUBLIC';
+const URL_SB='https://ipkgtlagugeifzmcvjzd.supabase.co', KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlwa2d0bGFndWdlaWZ6bWN2anpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU3NjAsImV4cCI6MjExMjU5MTc2MH0.UAnVwEYONAlQu8garp0qfW-_XAwBRnopvIlnpQg4RrM';
 const WHATS=''; // opcional: numero do Ricardo, ex. 5513999999999
 
 if(!/^https:\/\/.+\.supabase\.co/.test(URL_SB.trim())||KEY.length<20){document.getElementById('app').innerHTML='<main><h3>Falta configurar</h3><p>Abra o index.html e cole a URL do projeto e a chave pública do Supabase nas duas primeiras constantes (Project Settings > API).</p></main>';throw new Error('config')}
