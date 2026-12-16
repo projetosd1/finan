@@ -92,6 +92,13 @@ select{width:100%;padding:13px 14px;border:1.5px solid var(--l);border-radius:16
 .dias{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.dias button{background:var(--b);color:var(--t);padding:10px 14px}.dias button.on{background:var(--t);color:#fff}
 table{border-collapse:collapse;font-size:13px}td{border:1px solid var(--l);padding:3px 6px;white-space:nowrap}
 @media(min-width:900px){main{max-width:920px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2>.s{margin:12px 0}.tiles{grid-template-columns:repeat(4,1fr)}#cv,.ca{max-width:600px}#cv{margin:auto}}
+.bdg{position:absolute;top:1px;right:14%;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui;font-style:normal;text-align:center}
+.bdg2{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;background:#ef4444;color:#fff;font:800 11px/18px system-ui;font-style:normal}
+nav button{position:relative}
+.fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;padding:12px 18px;border-radius:999px;background:var(--t);color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:min(560px,100%);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.nota{border-bottom:1px dashed var(--l);padding:8px 0}.nota p{margin:0 0 4px;white-space:pre-wrap}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -219,7 +226,7 @@ async function bindMsg(cid){
  const box=$('#ms');
  const load=async()=>{const{data,error}=await sb.from('mensagens').select('*').eq('client_id',cid).order('created_at',{ascending:false}).limit(100);
   if(error)return box.innerHTML=`<p class=m>Erro ao carregar: ${esc(error.message)}</p>`;
-  box.innerHTML=data.reverse().map(m=>`<div class="mg${m.autor_id===ME.id?' me':''}">${esc(m.texto)}<small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)}</small></div>`).join('')||'<p class=m>Nenhuma mensagem ainda. Conte uma vitória ou tire uma dúvida.</p>';box.scrollTop=box.scrollHeight};
+  box.innerHTML=data.reverse().map(m=>`<div class="mg${m.autor_id===ME.id?' me':''}">${esc(m.texto)}<small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)}</small></div>`).join('')||'<p class=m>Nenhuma mensagem ainda. Conte uma vitória ou tire uma dúvida.</p>';box.scrollTop=box.scrollHeight;marcarLida(cid)};
  $('#mb').onclick=async()=>{const t=$('#mx').value.trim();if(!t)return;const b=$('#mb');b.disabled=true;
   const{error}=await sb.from('mensagens').insert({client_id:cid,tipo:$('#mt').value,texto:t});b.disabled=false;
   if(error)return $('#me').textContent='Não foi possível enviar: '+error.message;$('#mx').value='';$('#me').textContent='';load()};
@@ -228,9 +235,9 @@ async function bindMsg(cid){
 function clientEvo(){clientLive('evo',d=>`${hdr('Minha evolução')}${evolucao(d)}`)}
 function clientMsg(){shell(CT,'msg',`${hdr('Falar com o Ricardo')}${msgBox()}`);bindOut();bindMsg(ME.id)}
 async function inbox(){
- const[{data,error},{data:P}]=await Promise.all([sb.from('mensagens').select('*').order('created_at',{ascending:false}).limit(200),sb.from('profiles').select('id,nome').eq('role','client')]);
+ const[{data,error},{data:P},NL]=await Promise.all([sb.from('mensagens').select('*').order('created_at',{ascending:false}).limit(200),sb.from('profiles').select('id,nome').eq('role','client'),naoLidas()]);
  const nomes=Object.fromEntries((P||[]).map(p=>[p.id,p.nome])),vistos=new Set(),L=(data||[]).filter(m=>!vistos.has(m.client_id)&&vistos.add(m.client_id));
- shell(TB(),'inbox',`${hdr('Mensagens')}${error?`<p class=m>Erro: ${esc(error.message)}</p>`:''}${L.map(m=>`<button class=ghost data-id="${m.client_id}" data-n="${esc(nomes[m.client_id]||'Cliente')}">${esc(nomes[m.client_id]||'Cliente')}<br><small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)} — ${esc(m.texto.slice(0,70))}</small></button>`).join('')||'<p class=m>Nenhuma mensagem ainda.</p>'}`);
+ shell(TB(),'inbox',`${hdr('Mensagens')}${error?`<p class=m>Erro: ${esc(error.message)}</p>`:''}${L.map(m=>`<button class=ghost data-id="${m.client_id}" data-n="${esc(nomes[m.client_id]||'Cliente')}">${esc(nomes[m.client_id]||'Cliente')}${NL.por[m.client_id]?` <i class=bdg2>${NL.por[m.client_id]} nova(s)</i>`:''}<br><small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)} — ${esc(m.texto.slice(0,70))}</small></button>`).join('')||'<p class=m>Nenhuma mensagem ainda.</p>'}`);
  bindOut();document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n,'msg'))}
 
 // ===== Agenda =====
@@ -346,7 +353,7 @@ async function loginFlow(){
  await bot('Qual é o seu nome e sobrenome?');const n=await ask('Nome e sobrenome');
  await bot('E a sua senha?');const p=await ask('Senha','password');
  const{error}=await sb.auth.signInWithPassword({email:mail(n),password:p});
- if(error){await bot(/confirm/i.test(error.message)?'Seu cadastro existe, mas o Supabase ainda exige confirmação de e-mail. Desligue "Confirm email" nas configurações de login do Supabase.':'Não encontrei essa combinação de nome e senha 😕 ('+error.message+')');return (await chips(['Tentar de novo','Criar cadastro']))?cadastroFlow():loginFlow()}
+ if(error){await bot(/confirm/i.test(error.message)?'Seu cadastro existe, mas o Supabase ainda exige confirmação de e-mail. Desligue "Confirm email" nas configurações de login do Supabase.':'Não encontrei essa combinação de nome e senha 😕 ('+error.message+')');{const i=await chips(['Tentar de novo','Esqueci minha senha','Criar cadastro']);return i===1?resetFlow():i===2?cadastroFlow():loginFlow()}}
  await boot()}
 
 async function cadastroFlow(){
@@ -396,12 +403,14 @@ const TB=()=>ME.role==='client'?CT:ME.role==='owner'?OT:AT;
 const clean=()=>{STOP&&STOP();STOP=null;CH.forEach(c=>sb.removeChannel(c));CH=[];MSG=null};
 function shell(tabs,cur,body){
  app.innerHTML=`<main>${body}</main><nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${k===cur?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`;
- document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+ CUR=cur;iniciaBadges();pintaBadge();
+ if(ME?.role==='client'){app.insertAdjacentHTML('beforeend','<button class=fab id=fab>💸 Gasto avulso</button>');$('#fab').onclick=()=>abrirAvulso(cur)}}
 function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,arq:clientArq,sup:()=>ME.role==='owner'?chamados():chamadoForm(),cli:adminList,evo:clientEvo,msg:clientMsg,inbox,cons:clientCons,agenda:agendaRicardo})[t]()}
 
 function clientFotos(){
- clientLive('fotos',d=>`${hdr('Olá, '+ME.nome.split(' ')[0]+'!')}<small>Acompanhe aqui, ao vivo, tudo o que você e o Ricardo atualizam.</small><div class=s id=cons></div>${modoBar()}${lancForm()}${MODO==='planilha'?grid(d,false):view(d)}${meus(d)}${WHATS?`<a href="https://wa.me/${WHATS}"><button style="width:100%;margin-top:16px">Falar pelo WhatsApp</button></a>`:''}`,
-  reload=>{cardCons();bindModo(()=>D,ME.nome,()=>go('fotos'));bindLanc(reload);if(MODO==='app')bindPat()}).then(()=>ouvir(cardCons))}
+ clientLive('fotos',d=>`${hdr('Olá, '+ME.nome.split(' ')[0]+'!')}<small>Acompanhe aqui, ao vivo, tudo o que você e o Ricardo atualizam.</small><div class=s id=cons></div>${modoBar()}${lancForm()}${MODO==='planilha'?grid(d,false):view(d)}<div id=av></div>${meus(d)}${WHATS?`<a href="https://wa.me/${WHATS}"><button style="width:100%;margin-top:16px">Falar pelo WhatsApp</button></a>`:''}`,
+  reload=>{cardCons();cardAvulsos($('#av'),ME.id,D);bindModo(()=>D,ME.nome,()=>go('fotos'));bindLanc(reload);if(MODO==='app')bindPat()}).then(()=>ouvir(cardCons))}
 
 const BK=()=>sb.storage.from('arquivos');
 async function showFiles(el,uid,adm){
@@ -458,10 +467,96 @@ async function chamados(){
    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Chamados');XLSX.writeFile(wb,'chamados_'+new Date().toISOString().slice(0,10)+'.xlsx')}};
  draw()}
 
+
+// ===== Gasto avulso =====
+let CUR='';
+function abrirAvulso(cur){
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML=`<div class=sheet><h3>💸 Gasto avulso</h3><small>Uma compra que não se repete (ex.: lanche, presente). Ela não entra nos valores fixos da planilha.</small><input id=ga_n maxlength=80 placeholder="O que foi? (ex.: lanche)"><input id=ga_v type=number step=0.01 min=0 inputmode=decimal placeholder="Valor (R$)"><button class=btn id=ga_s>Registrar gasto</button><button class=link id=ga_c style="margin-top:6px">Cancelar</button><p class=m id=ga_e></p></div>`;
+ document.body.appendChild(ov);const fechar=()=>ov.remove();
+ ov.onclick=e=>{if(e.target===ov)fechar()};$('#ga_c').onclick=fechar;$('#ga_n').focus();
+ $('#ga_s').onclick=async()=>{const n=$('#ga_n').value.trim(),v=+$('#ga_v').value;
+  if(!n||!(v>0))return $('#ga_e').textContent='Preencha o que foi e um valor maior que zero.';
+  $('#ga_s').disabled=true;const{error}=await sb.from('mf_gastos_avulsos').insert({client_id:ME.id,descricao:n,valor:v});
+  if(error){$('#ga_s').disabled=false;return $('#ga_e').textContent='Não foi possível registrar: '+error.message}
+  fechar();if(cur==='fotos')go('fotos')}}
+async function cardAvulsos(el,cid,d){
+ if(!el)return;
+ const mes=new Date().toLocaleDateString('sv-SE').slice(0,7);
+ const{data,error}=await sb.from('mf_gastos_avulsos').select('*').eq('client_id',cid).gte('data',mes+'-01').order('data',{ascending:false}).order('created_at',{ascending:false});
+ if(error||!$('#av'))return;
+ const L=data||[],t=L.reduce((s,x)=>s+(+x.valor||0),0);
+ el.innerHTML=`<div class=s><h3>💸 Gastos avulsos do mês</h3><small>Compras que não se repetem. Total: <b>${brl(t)}</b>${d?` · Sobra depois dos avulsos: <b>${brl(calc(d).sob-t)}</b>`:''}</small>${L.map(x=>`<div class=r><span>${esc(x.descricao)}<br><small>${dCurta(x.data)}</small></span><b>${brl(x.valor)} <button class=link data-av="${x.id}" aria-label="Apagar">✕</button></b></div>`).join('')||'<p class=m>Nenhum gasto avulso neste mês.</p>'}</div>`;
+ el.querySelectorAll('[data-av]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar este gasto?'))return;await sb.from('mf_gastos_avulsos').delete().eq('id',b.dataset.av);cardAvulsos(el,cid,d)})}
+
+// ===== Mensagens não lidas =====
+let BCH;
+async function naoLidas(){
+ if(!ME)return{tot:0,por:{}};
+ const[{data:M},{data:Lr}]=await Promise.all([sb.from('mensagens').select('client_id,autor_id,created_at').order('created_at',{ascending:false}).limit(500),sb.from('mf_leituras').select('client_id,ultima_leitura').eq('usuario_id',ME.id)]);
+ const lido=Object.fromEntries((Lr||[]).map(l=>[l.client_id,Date.parse(l.ultima_leitura)])),por={};let tot=0;
+ (M||[]).forEach(m=>{const deles=ME.role==='client'?m.autor_id!==ME.id:m.autor_id===m.client_id;
+  if(deles&&Date.parse(m.created_at)>(lido[m.client_id]||0)){por[m.client_id]=(por[m.client_id]||0)+1;tot++}});
+ return{tot,por}}
+async function marcarLida(cid){
+ await sb.from('mf_leituras').upsert({client_id:cid,usuario_id:ME.id,ultima_leitura:new Date().toISOString()},{onConflict:'client_id,usuario_id'});pintaBadge()}
+async function pintaBadge(){
+ if(!ME)return;
+ const b=document.querySelector(`nav button[data-t="${ME.role==='client'?'msg':'inbox'}"]`);if(!b)return;
+ const{tot}=await naoLidas();b.querySelector('.bdg')?.remove();
+ if(tot)b.insertAdjacentHTML('beforeend',`<i class=bdg>${tot>9?'9+':tot}</i>`)}
+function iniciaBadges(){if(BCH)return;BCH=sb.channel('bdg'+uid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'mensagens'},()=>pintaBadge()).subscribe()}
+
+// ===== Notas privadas do Ricardo =====
+async function bindNotas(cid){
+ const box=$('#nl');
+ const load=async()=>{const{data,error}=await sb.from('mf_notas').select('*').eq('client_id',cid).order('created_at',{ascending:false});
+  if(error)return box.innerHTML=`<p class=m>Erro: ${esc(error.message)}</p>`;
+  box.innerHTML=(data||[]).map(n=>`<div class=nota><p>${esc(n.texto)}</p><small>${fmt(n.created_at)}</small> <button class=link data-nd="${n.id}">Apagar</button></div>`).join('')||'<p class=m>Nenhuma nota ainda.</p>';
+  box.querySelectorAll('[data-nd]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta nota?'))return;await sb.from('mf_notas').delete().eq('id',b.dataset.nd);load()})};
+ $('#na').onclick=async()=>{const t=$('#nt').value.trim();if(!t)return;const b=$('#na');b.disabled=true;
+  const{error}=await sb.from('mf_notas').insert({client_id:cid,texto:t});b.disabled=false;
+  if(error)return $('#nm').textContent='Não foi possível salvar: '+error.message;$('#nt').value='';$('#nm').textContent='Nota salva ✓';load()};
+ load()}
+
+// ===== Backup do banco de dados =====
+const TAB_BK=['profiles','snapshots','mensagens','consultas','agenda_dias','tickets','mf_gastos_avulsos','mf_notas','mf_leituras'];
+const ultimoBackup=()=>{let q=null;try{q=localStorage.getItem('mf_ultimo_backup')}catch{}
+ if(!q)return '<span class=down>Você ainda não fez nenhum backup neste aparelho.</span>';
+ const dias=Math.floor((Date.now()-Date.parse(q))/864e5);
+ return `Último backup: ${fmt(q)}${dias>=7?` <span class=down>(há ${dias} dias, faça outro)</span>`:''}`};
+const cardBackup=()=>`<div class=s><h3>💾 Backup do banco de dados</h3><small id=bkl>${ultimoBackup()}</small><button class=btn id=bkj>Baixar backup completo (.json)</button><button class=ghost id=bkx>Baixar em Excel (.xlsx)</button><p class=m id=bkm></p><small>Guarde o arquivo fora do Supabase (Google Drive, e-mail, pen drive). Ele contém dados financeiros dos clientes e não inclui senhas nem os arquivos da aba Arquivos.</small></div>`;
+async function lerTudo(t){let out=[],de=0;for(;;){const{data,error}=await sb.from(t).select('*').range(de,de+999);if(error)return{erro:error.message};out=out.concat(data||[]);if(!data||data.length<1000)return{rows:out};de+=1000}}
+async function fazerBackup(tipo){
+ const st=$('#bkm');st.textContent='Lendo o banco de dados…';
+ const tabelas={},falhas=[];
+ for(const t of TAB_BK){const r=await lerTudo(t);if(r.erro)falhas.push(t+': '+r.erro);else tabelas[t]=r.rows}
+ const quando=new Date().toISOString(),nome='backup_minha_fotografia_'+quando.slice(0,16).replace(/[:T]/g,'-');
+ if(tipo==='xlsx'){const wb=XLSX.utils.book_new();
+  for(const[t,R]of Object.entries(tabelas))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(R.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v&&typeof v==='object'?JSON.stringify(v):v])))),t.slice(0,31));
+  XLSX.writeFile(wb,nome+'.xlsx')}
+ else{const b=new Blob([JSON.stringify({sistema:'Minha Fotografia Financeira',gerado_em:quando,tabelas},null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=nome+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ try{localStorage.setItem('mf_ultimo_backup',quando)}catch{}
+ if($('#bkl'))$('#bkl').innerHTML=ultimoBackup();
+ st.innerHTML=`Backup salvo ✓ (${Object.values(tabelas).reduce((s,r)=>s+r.length,0)} registros).${falhas.length?`<br><span class=down>Não foi possível ler: ${esc(falhas.join('; '))}</span>`:''}`}
+function bindBackup(){$('#bkj').onclick=()=>fazerBackup('json');$('#bkx').onclick=()=>fazerBackup('xlsx')}
+
+// ===== Esqueci a senha (por código do Ricardo) =====
+async function resetFlow(){
+ await bot('Sem problema! Peça ao Ricardo um código de redefinição. Primeiro, qual é o seu nome e sobrenome?');const n=await ask('Nome e sobrenome');
+ await bot('Digite o código que o Ricardo te passou.');const c=(await ask('Código')).toUpperCase().replace(/\s/g,'');
+ await bot('Agora escolha uma nova senha com pelo menos 6 caracteres.');let p=await ask('Nova senha','password');
+ while(p.length<6){await bot('Essa senha ficou curta. Use 6 ou mais caracteres.');p=await ask('Nova senha','password')}
+ const r=await fetch(URL_SB.trim()+'/functions/v1/reset-senha',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY.trim(),Authorization:'Bearer '+KEY.trim()},body:JSON.stringify({email:mail(n),codigo:c,senha:p})}).then(x=>x.json()).catch(()=>({erro:'rede'}));
+ if(r.ok){await bot('Senha redefinida! ✅ Agora faça o seu login.');return loginFlow()}
+ await bot(r.erro==='rede'?'Não consegui falar com o servidor. Tente de novo em instantes.':'Código inválido ou vencido. Peça um novo ao Ricardo.');
+ return (await chips(['Tentar de novo','Voltar ao início']))?botStart():resetFlow()}
+
 async function adminList(){
  const{data}=await sb.from('profiles').select('id,nome,email').eq('role','client').order('nome');
- shell(TB(),'cli',`${hdr('Clientes')}<div class=s><h3>Convidar cliente</h3><small>Cada código vale para um cadastro, por 7 dias.</small><button class=btn id=gc>Gerar código de convite</button><div id=cod></div></div>${(data||[]).map(c=>`<button class=ghost data-id="${c.id}" data-n="${esc(c.nome)}">${esc(c.nome)}</button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}`);
- bindOut();
+ shell(TB(),'cli',`${hdr('Clientes')}<div class=s><h3>Convidar cliente</h3><small>Cada código vale para um cadastro, por 7 dias.</small><button class=btn id=gc>Gerar código de convite</button><div id=cod></div></div>${cardBackup()}${(data||[]).map(c=>`<button class=ghost data-id="${c.id}" data-n="${esc(c.nome)}">${esc(c.nome)}</button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}`);
+ bindOut();bindBackup();
  $('#gc').onclick=async()=>{const{data,error}=await sb.rpc('mf_criar_convite');
   if(error)return $('#cod').innerHTML=`<p class=down>Erro: ${esc(error.message)}</p>`;
   $('#cod').innerHTML=`<p class=big>${esc(data)}</p><button class=ghost id=cp>Copiar convite</button>`;
@@ -504,19 +599,23 @@ async function editClient(id,nome,aba='plan'){
  const redrawSafe=()=>{if(pend&&alive&&!typing()&&(aba==='plan'||aba==='evo')){pend=false;draw()}};
  const verCons=async()=>{const r=await proxima(id);if(alive&&$('#pc'))$('#pc').innerHTML=`📅 Próxima consulta: <b>${textoCons(r)}</b>${r.fechado?' <span class=down>(dia fechado)</span>':''}`};
  const draw=()=>{
-  const tabs=[['plan','Planilha'],['evo','Evolução'],['msg','Mensagens'],['files','Arquivos']];
+  const tabs=[['plan','Planilha'],['evo','Evolução'],['msg','Mensagens'],['files','Arquivos'],['notas','🔒 Notas']];
   const corpo={
-   plan:()=>`${modoBar()}<p class=m id=st>${status}</p>${MODO==='planilha'?grid(E,true):editor(E)+`<div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(E)}</div></div>`}`,
+   plan:()=>`${modoBar()}<p class=m id=st>${status}</p>${MODO==='planilha'?grid(E,true):editor(E)+`<div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(E)}</div></div>`}<div id=av></div>`,
    evo:()=>`<p class=m id=st>${status}</p><button class=btn id=mk>📌 Marcar evolução de hoje</button>${evolucao(E)}`,
    msg:()=>msgBox(),
+   notas:()=>`<div class=s><h3>🔒 Notas privadas</h3><small>Só você vê. O cliente nunca tem acesso a isto.</small><textarea id=nt rows=3 maxlength=2000 placeholder="Anotação sobre este cliente"></textarea><button class=btn id=na>Salvar nota</button><p class=m id=nm></p><div id=nl></div></div>`,
    files:()=>`<p class=m id=st>${status}</p><div class=s><h3>Fotografia ao vivo no Excel</h3><small>Cole o link de compartilhamento do arquivo no OneDrive, SharePoint ou Google Sheets. O cliente abre sempre a versão mais recente. Deixe o link só para visualização.</small><input id=xl type=url inputmode=url placeholder="https://1drv.ms/x/..." value="${esc(E.excel||'')}"><button class=btn id=xs>Salvar link</button><p class=m id=xm></p></div><div class=s><h3>Arquivos do cliente</h3><small>Tudo que você enviar aparece na aba Arquivos dele. Planilhas Excel abrem direto no app.</small><input type=file id=up multiple><div id=fl></div><div id=vw></div></div><div class=s><h3>Importar fotografia do Excel</h3><small>Lê a aba "Fotografia do mês" e substitui os blocos da planilha.</small><input type=file id=imp accept=".xlsx,.xls"></div>`};
-  shell(TB(),'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button><p class=m id=pc></p><div class=seg>${tabs.map(([k,l])=>`<button data-aba=${k} class="${aba===k?'on':''}">${l}</button>`).join('')}</div>${corpo[aba]()}`);
+  shell(TB(),'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button> <button class=link id=rs>🔑 Redefinir senha</button><div id=rsc></div><p class=m id=pc></p><div class=seg>${tabs.map(([k,l])=>`<button data-aba=${k} class="${aba===k?'on':''}">${l}</button>`).join('')}</div>${corpo[aba]()}`);
   bindOut();$('#back').onclick=()=>go('cli');verCons();
+  $('#rs').onclick=async()=>{const{data,error}=await sb.rpc('mf_gerar_reset',{p_client:id});$('#rsc').innerHTML=error?`<p class=down>Erro: ${esc(error.message)}</p>`:`<div class=s><small>Passe este código ao cliente. Vale por 24 horas e funciona uma vez.</small><p class=big>${esc(data)}</p><small>No app dele: Faça seu login, errar a senha e tocar em "Esqueci minha senha".</small></div>`};
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(MSG){sb.removeChannel(MSG);MSG=null}draw()});
   if(aba==='plan'){bindModo(()=>E,nome,draw);
    if(MODO==='app'){bindPat(v=>{E.pat={ini:+v.ini||0,mes:+v.mes||0,meses:+v.meses||0,taxa:+v.taxa||0};save()})}}
   if(aba==='evo')$('#mk').onclick=()=>{marcar(E);save();draw()};
   if(aba==='msg')bindMsg(id);
+  if(aba==='notas')bindNotas(id);
+  if(aba==='plan')cardAvulsos($('#av'),id,E);
   if(aba==='files'){showFiles($('#fl'),id,true);
    $('#xs').onclick=()=>{const v=$('#xl').value.trim(),l=v?linkExcel(v):'';
     if(v&&!l)return $('#xm').textContent='Link não aceito. Use um endereço https do OneDrive, SharePoint ou Google Sheets.';
