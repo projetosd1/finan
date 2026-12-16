@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-title" content="Minha Fotografia">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <title>Minha Fotografia Financeira</title>
 <style>
@@ -65,7 +68,7 @@ button:active{transform:scale(.97)}
 .tag.aberto{background:#ffe9b8}.tag.resolvido{background:var(--lime)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,460px);display:flex;gap:4px;padding:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--l);border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.14);z-index:9}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;background:none;color:var(--m);font-size:11px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0;min-width:0;background:none;color:var(--m);font-size:10px}
 nav button span{font-size:19px}nav .on{background:var(--t);color:#fff}
 .mg{max-width:84%;padding:11px 15px;border-radius:22px 22px 22px 6px;background:var(--b);margin:8px 0;white-space:pre-wrap;animation:in .25s ease}
 .mg.me{margin-left:auto;background:var(--t);color:#fff;border-radius:22px 22px 6px 22px}
@@ -74,12 +77,21 @@ nav button span{font-size:19px}nav .on{background:var(--t);color:#fff}
 .chip:first-child{background:var(--t);color:#fff}
 .ca{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 28%)}
 #cv{padding-bottom:150px}
+select{width:100%;padding:13px 14px;border:1.5px solid var(--l);border-radius:16px;background:#fff;color:var(--t);font:inherit;margin:4px 0}
+.xlw{overflow-x:auto;border:1px solid #cfd8d3;border-radius:14px;margin:8px 0}
+.xl{width:100%;min-width:340px}.xl td,.xl th{border:1px solid #dfe5e1;padding:7px 8px;text-align:left}
+.xl th{background:#eef2ef;font-size:12px;color:#44524a}.xl .n{width:28px;text-align:center;background:#eef2ef;color:#6b6b6b;font-size:11px}
+.xl .v{text-align:right;font-variant-numeric:tabular-nums}.xl .sec td{background:#107c41;color:#fff;font-weight:700}
+.xl .tot td{font-weight:800;background:#f3f8f5}.xl input{border:0;border-radius:4px;padding:4px;margin:0;width:100%;min-width:70px;background:transparent}
+.xl input:focus{outline:2px solid #107c41}.xl td button{padding:2px 8px;background:none;color:var(--m)}
+.up{color:#15803d;font-weight:800}.down{color:#b91c1c;font-weight:800}
+.msgs{max-height:52vh;overflow-y:auto;padding:4px 0}.msgs small{display:block;font-size:11px;opacity:.7;margin-top:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:10px}
+.cal button{padding:9px 0;border-radius:12px;background:var(--b);color:var(--m);font-size:14px;line-height:1.1}.cal button.on{background:var(--lime);color:var(--t)}
+.cal button:disabled{opacity:.35}.cal button i{display:block;font-size:10px;font-style:normal;min-height:11px}
+.dias{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.dias button{background:var(--b);color:var(--t);padding:10px 14px}.dias button.on{background:var(--t);color:#fff}
 table{border-collapse:collapse;font-size:13px}td{border:1px solid var(--l);padding:3px 6px;white-space:nowrap}
 @media(min-width:900px){main{max-width:920px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2>.s{margin:12px 0}.tiles{grid-template-columns:repeat(4,1fr)}#cv,.ca{max-width:600px}#cv{margin:auto}}
-.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.t3 div{border-radius:18px;padding:10px 6px;text-align:center;font-size:12px;font-weight:600}.t3 b{display:block;font-size:15px;letter-spacing:-.3px}
-.gt{border-collapse:collapse;width:100%;min-width:520px}.gt th{font-size:12px;text-align:left;color:var(--m);padding:4px}.gt td{padding:2px}.gt input{margin:0;padding:9px;border-radius:12px;font-size:14px}
-select{font:inherit;padding:10px;border:1.5px solid var(--l);border-radius:12px;background:#fff;color:var(--t)}.gt select{width:100%;min-width:96px}.gt input[type=date]{min-width:140px}.row select{flex:1}
-.ev{padding:10px 0;border-bottom:1px dashed #ddd}.ev:last-child{border:0}.evh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -99,9 +111,9 @@ const SEC=[
 ['fixas','Fixas (mensal)','Gastos que se repetem todo mês.'],
 ['variaveis','Variáveis (semanal)','Gastos que mudam. O valor é por semana e o app multiplica por 4.'],
 ['sazonais','Sazonais (anual)','Gastos de uma vez por ano. O app divide por 12 para você se preparar.']];
-const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],proxima:{data:'',hora:'',obs:''},pat:{ini:0,mes:0,meses:240,taxa:4}});
+const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],proxima:{data:'',hora:'',obs:''},hist:[],excel:'',pat:{ini:0,mes:0,meses:240,taxa:4}});
 const sum=a=>(a||[]).reduce((s,x)=>s+(+x.v||0),0);
-let D,CID,timer;
+let D;
 
 function calc(d){const e=sum(d.entradas),c=sum(d.compromissos),f=sum(d.fixas),v=sum(d.variaveis)*4,s=sum(d.sazonais)/12,sob=e-c-f-v-s;return{e,c,f,v,s,sob,m:e?sob/e*100:0}}
 function patrim(p){const n=+p.meses||0,i=Math.pow(1+(+p.taxa||0)/100,1/12)-1,P=+p.ini||0,A=+p.mes||0;if(!i)return P+A*n;const g=Math.pow(1+i,n);return P*g+A*(g-1)/i}
@@ -126,6 +138,174 @@ function bindPat(cb){const v=()=>({ini:$('#pi').value,mes:$('#pm').value,meses:$
  const f=()=>{$('#pr').textContent='Patrimônio acumulado: '+brl(patrim(v()))};
  ['pi','pm','pn','pt'].forEach(i=>$('#'+i).oninput=()=>{f();cb&&cb(v())});f()}
 
+// ===== Dados =====
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const norm=d=>{d={...EMPTY(),...(d||{})};SEC.forEach(([k])=>d[k]=(d[k]||[]).map(r=>r.id?r:{...r,id:uid()}));return d};
+const MULT={entradas:1,compromissos:1,fixas:1,variaveis:4,sazonais:1/12};
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
+
+// ===== Modo: planilha (padrão) ou app =====
+let MODO='planilha';try{MODO=localStorage.getItem('mf_modo')||'planilha'}catch{}
+const setModo=m=>{MODO=m;try{localStorage.setItem('mf_modo',m)}catch{}};
+const modoBar=()=>`<div class=seg>${[['planilha','📗 Na planilha'],['app','📱 No app']].map(([k,l])=>`<button data-modo=${k} class="${MODO===k?'on':''}">${l}</button>`).join('')}</div><button class=btn id=exp>📥 Exportar para Excel</button>`;
+function bindModo(get,nome,redraw){
+ document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{setModo(b.dataset.modo);redraw()});
+ $('#exp').onclick=()=>exportar(get(),nome)}
+
+function grid(d,edit){
+ let n=1;const k0=calc(d);
+ const row=(cls,cells)=>`<tr class="${cls}"><td class=n>${++n}</td>${cells}</tr>`;
+ const body=SEC.map(([k,t])=>row('sec',`<td colspan=${edit?4:3}>${t}</td>`)
+  +d[k].map((r,i)=>row('',edit
+   ?`<td><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n placeholder="Nome"></td><td class=v><input type=number inputmode=decimal value="${esc(r.v??'')}" data-k=${k} data-i=${i} data-f=v placeholder="0"></td><td class=v data-m="${k}:${i}">${brl(r.v*MULT[k])}</td><td><button data-del="${k}:${i}" aria-label="Remover">✕</button></td>`
+   :`<td>${esc(r.n)}</td><td class=v>${brl(r.v)}</td><td class=v>${brl(r.v*MULT[k])}</td>`)).join('')
+  +row('tot',`<td colspan=2>Total por mês${edit?` <button data-add=${k}>+ linha</button>`:''}</td><td class=v data-tot=${k}>${brl(sum(d[k])*MULT[k])}</td>${edit?'<td></td>':''}`)).join('');
+ return `<div class=xlw><table class=xl><tr><th class=n></th><th>A · Item</th><th class=v>B · Valor</th><th class=v>C · Por mês</th>${edit?'<th></th>':''}</tr>${body}
+ ${row('tot',`<td colspan=2 data-sl>${k0.sob>=0?'Sobra no mês':'Falta no mês'}</td><td class=v data-sob>${brl(k0.sob)}</td>${edit?'<td></td>':''}`)}
+ ${row('tot',`<td colspan=2>Margem de segurança</td><td class=v data-mg>${k0.m.toFixed(1)}%</td>${edit?'<td></td>':''}`)}</table></div>`}
+function refreshGrid(d){
+ document.querySelectorAll('[data-m]').forEach(c=>{const[k,i]=c.dataset.m.split(':');c.textContent=brl((d[k][i]?.v||0)*MULT[k])});
+ document.querySelectorAll('[data-tot]').forEach(c=>c.textContent=brl(sum(d[c.dataset.tot])*MULT[c.dataset.tot]));
+ const k=calc(d);if($('[data-sob]')){$('[data-sob]').textContent=brl(k.sob);$('[data-mg]').textContent=k.m.toFixed(1)+'%';$('[data-sl]').textContent=k.sob>=0?'Sobra no mês':'Falta no mês'}}
+
+function exportar(d,nome){
+ const wb=XLSX.utils.book_new(),rows=[['Item','Valor','Por mês']],tot={};
+ const F=(f,v)=>({t:'n',f,v,z:'#,##0.00'}),N=v=>({t:'n',v:+v||0,z:'#,##0.00'});
+ SEC.forEach(([k,t])=>{rows.push([t.toUpperCase()]);const ini=rows.length+1;
+  d[k].forEach(r=>{const l=rows.length+1,f={entradas:`B${l}`,compromissos:`B${l}`,fixas:`B${l}`,variaveis:`B${l}*4`,sazonais:`B${l}/12`}[k];rows.push([r.n,N(r.v),F(f,(+r.v||0)*MULT[k])])});
+  const fim=rows.length;rows.push(['Total por mês',null,F(fim>=ini?`SUM(C${ini}:C${fim})`:'0',sum(d[k])*MULT[k])]);tot[k]='C'+rows.length;rows.push([])});
+ const k=calc(d);rows.push(['Sobra no mês',null,F(`${tot.entradas}-${tot.compromissos}-${tot.fixas}-${tot.variaveis}-${tot.sazonais}`,k.sob)]);
+ const sl=rows.length;rows.push(['Margem de segurança',null,{t:'n',f:`IF(${tot.entradas}=0,0,C${sl}/${tot.entradas})`,v:k.m/100,z:'0.0%'}]);
+ const add=(data,n,cols)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,n)};
+ add(rows,'Planilha',[34,14,14]);
+ if(d.plano.length)add([['Passo','Feito'],...d.plano.map(p=>[p.t,p.done?'Sim':'Não'])],'Plano de ação',[50,8]);
+ if(d.hist?.length)add([['Data','Entradas','Compromissos','Fixas','Variáveis','Sazonais','Sobra','Margem %'],...d.hist.map(h=>[h.data,h.e,h.c,h.f,h.v,h.s,h.sob,+h.m.toFixed(1)])],'Evolução',[12,14,14,14,14,14,14,10]);
+ XLSX.writeFile(wb,'planilha_'+slug(nome)+'_'+hoje()+'.xlsx')}
+
+// ===== Evolução =====
+function evolucao(d){
+ const H=d.hist||[];
+ if(!H.length)return `<div class=s><h3>Evolução</h3><p class=m>Ainda não há um ponto de partida. Quando o Ricardo marcar a primeira evolução, os percentuais aparecem aqui.</p></div>`;
+ const a=H[0],b=calc(d),dt=x=>new Date(x+'T12:00').toLocaleDateString('pt-BR');
+ const L=[['Entradas','e',1],['Compromissos','c',-1],['Gastos fixos','f',-1],['Gastos variáveis','v',-1],['Gastos sazonais','s',-1],['Sobra no mês','sob',1]];
+ const linhas=L.map(([t,k,dir])=>{const x=a[k],y=b[k];let txt='sem base para %',cls='m';
+  if(Math.abs(x)>0.005){const p=(y-x)/Math.abs(x)*100*dir;txt=Math.abs(p)<0.05?'igual':`${p>0?'melhorou':'piorou'} ${Math.abs(p).toFixed(1)}%`;cls=Math.abs(p)<0.05?'m':p>0?'up':'down'}
+  else if(Math.abs(y)<0.005)txt='igual';
+  return `<div class=r><span>${t}<br><small>${brl(x)} → ${brl(y)}</small></span><b class=${cls}>${txt}</b></div>`}).join('');
+ const dm=b.m-a.m;
+ return `<div class=s><h3>Evolução desde ${dt(a.data)}</h3><small>Ponto de partida comparado com a planilha de hoje.</small>${linhas}
+ <div class=r><span>Margem de segurança<br><small>${a.m.toFixed(1)}% → ${b.m.toFixed(1)}%</small></span><b class=${dm>=0?'up':'down'}>${dm>=0?'+':''}${dm.toFixed(1)} pontos</b></div></div>
+ <div class=s><h3>Marcos registrados</h3>${H.map(h=>`<div class=r><span>${dt(h.data)}</span><b>margem ${h.m.toFixed(1)}%</b></div>`).join('')}</div>`}
+function marcar(d){const k=calc(d),h={data:hoje(),...k};d.hist=[...(d.hist||[]).filter(x=>x.data!==h.data),h]}
+
+// ===== Lançamento pelo cliente =====
+const lancForm=()=>`<div class=s><h3>Registrar gasto ou entrada</h3><small>Entra direto na sua planilha e o Ricardo vê na hora.</small>
+ <select id=ls aria-label="Tipo"><option value=variaveis>Gasto variável (valor por semana)</option><option value=fixas>Gasto fixo (valor por mês)</option><option value=compromissos>Parcela ou dívida (valor por mês)</option><option value=sazonais>Gasto sazonal (valor por ano)</option><option value=entradas>Entrada (valor por mês)</option></select>
+ <input id=ln maxlength=80 placeholder="Nome (ex.: mercado)"><input id=lv type=number step=0.01 min=0 inputmode=decimal placeholder="Valor (R$)"><button class=btn id=lb>Registrar</button><p class=m id=le></p></div>`;
+const meus=d=>{const L=SEC.flatMap(([k])=>d[k].filter(r=>r.por==='cliente'));return L.length?`<div class=s><h3>Registrados por você</h3>${L.map(r=>`<div class=r><span>${esc(r.n)}</span><b>${brl(r.v)} <button class=link data-apagar="${esc(r.id)}" aria-label="Apagar">✕</button></b></div>`).join('')}</div>`:''};
+function bindLanc(reload){
+ $('#lb').onclick=async()=>{const n=$('#ln').value.trim(),v=+$('#lv').value,b=$('#lb');
+  if(!n||!(v>0))return $('#le').textContent='Preencha o nome e um valor maior que zero.';
+  b.disabled=true;const{error}=await sb.rpc('mf_lancar',{p_secao:$('#ls').value,p_nome:n,p_valor:v});b.disabled=false;
+  if(error)return $('#le').textContent='Não foi possível registrar: '+error.message;
+  $('#ln').value='';$('#lv').value='';await reload();$('#le').textContent='Registrado ✓'};
+ document.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar este lançamento?'))return;const{error}=await sb.rpc('mf_apagar',{p_id:b.dataset.apagar});if(error)return alert('Erro: '+error.message);reload()})}
+
+// ===== Mensagens diretas =====
+const TIPOS={conquista:'🎉 Conquista',duvida:'❓ Dúvida',comentario:'💬 Comentário'};
+let MSG;
+const msgBox=()=>`<div class=s><h3>Mensagens</h3><div class=msgs id=ms><p class=m>Carregando…</p></div><select id=mt aria-label="Tipo de mensagem">${Object.entries(TIPOS).map(([k,l])=>`<option value=${k}>${l}</option>`).join('')}</select><textarea id=mx rows=3 maxlength=2000 placeholder="Escreva sua mensagem"></textarea><button class=btn id=mb>Enviar mensagem</button><p class=m id=me></p></div>`;
+async function bindMsg(cid){
+ const box=$('#ms');
+ const load=async()=>{const{data,error}=await sb.from('mensagens').select('*').eq('client_id',cid).order('created_at',{ascending:false}).limit(100);
+  if(error)return box.innerHTML=`<p class=m>Erro ao carregar: ${esc(error.message)}</p>`;
+  box.innerHTML=data.reverse().map(m=>`<div class="mg${m.autor_id===ME.id?' me':''}">${esc(m.texto)}<small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)}</small></div>`).join('')||'<p class=m>Nenhuma mensagem ainda. Conte uma vitória ou tire uma dúvida.</p>';box.scrollTop=box.scrollHeight};
+ $('#mb').onclick=async()=>{const t=$('#mx').value.trim();if(!t)return;const b=$('#mb');b.disabled=true;
+  const{error}=await sb.from('mensagens').insert({client_id:cid,tipo:$('#mt').value,texto:t});b.disabled=false;
+  if(error)return $('#me').textContent='Não foi possível enviar: '+error.message;$('#mx').value='';$('#me').textContent='';load()};
+ if(MSG)sb.removeChannel(MSG);
+ MSG=sb.channel('m'+cid+uid()).on('postgres_changes',{event:'INSERT',schema:'public',table:'mensagens',filter:'client_id=eq.'+cid},load).subscribe();CH.push(MSG);load()}
+function clientEvo(){clientLive('evo',d=>`${hdr('Minha evolução')}${evolucao(d)}`)}
+function clientMsg(){shell(CT,'msg',`${hdr('Falar com o Ricardo')}${msgBox()}`);bindOut();bindMsg(ME.id)}
+async function inbox(){
+ const[{data,error},{data:P}]=await Promise.all([sb.from('mensagens').select('*').order('created_at',{ascending:false}).limit(200),sb.from('profiles').select('id,nome').eq('role','client')]);
+ const nomes=Object.fromEntries((P||[]).map(p=>[p.id,p.nome])),vistos=new Set(),L=(data||[]).filter(m=>!vistos.has(m.client_id)&&vistos.add(m.client_id));
+ shell(TB(),'inbox',`${hdr('Mensagens')}${error?`<p class=m>Erro: ${esc(error.message)}</p>`:''}${L.map(m=>`<button class=ghost data-id="${m.client_id}" data-n="${esc(nomes[m.client_id]||'Cliente')}">${esc(nomes[m.client_id]||'Cliente')}<br><small>${TIPOS[m.tipo]||''} · ${fmt(m.created_at)} — ${esc(m.texto.slice(0,70))}</small></button>`).join('')||'<p class=m>Nenhuma mensagem ainda.</p>'}`);
+ bindOut();document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n,'msg'))}
+
+// ===== Agenda =====
+const dLonga=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const dCurta=d=>new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+const hm=h=>String(h||'').slice(0,5);
+async function agenda(cid){
+ let q=sb.from('consultas').select('*').gte('dia',hoje()).order('dia').order('hora');if(cid)q=q.eq('client_id',cid);
+ const[c,a]=await Promise.all([q,sb.from('agenda_dias').select('dia').gte('dia',hoje()).order('dia')]);
+ return{erro:(c.error||a.error)?.message,cons:c.data||[],abertos:(a.data||[]).map(x=>x.dia)}}
+// consulta do cliente: a marcada no app ou, se não houver, a que já estava na planilha
+async function proxima(cid){
+ const g=await agenda(cid),c=g.cons[0];
+ if(c)return{...g,c,fechado:!g.abertos.includes(c.dia)};
+ const{data}=await sb.from('snapshots').select('data').eq('client_id',cid).maybeSingle(),o=data?.data?.proxima;
+ return{...g,c:o?.data>=hoje()?{dia:o.data,hora:o.hora,antiga:true}:null}}
+const textoCons=r=>r.erro?'Não foi possível carregar a agenda.':r.c?`${dLonga(r.c.dia)}${r.c.hora?', às '+hm(r.c.hora):''}`:'Nenhuma consulta marcada.';
+const avisoFechado=r=>r.fechado?'<p class=down>Este dia foi fechado na agenda. É preciso remarcar.</p>':'';
+async function cardCons(){
+ const r=await proxima(ME.id),el=$('#cons');if(!el)return;
+ el.innerHTML=`<h3>📅 Próxima consulta</h3><p>${textoCons(r)}</p>${avisoFechado(r)}<button class=btn id=ir>${r.c?'Remarcar consulta':'Marcar consulta'}</button>`;
+ $('#ir').onclick=()=>go('cons')}
+function ouvir(fn){const ch=sb.channel('g'+uid());['consultas','agenda_dias'].forEach(table=>ch.on('postgres_changes',{event:'*',schema:'public',table},fn));ch.subscribe();CH.push(ch)}
+
+async function clientCons(){
+ let sel='',hora='',aviso='',alive=true;STOP=()=>alive=false;
+ const draw=async()=>{const r=await proxima(ME.id);if(!alive)return;
+  if($('#hh'))hora=$('#hh').value;
+  if(!r.abertos.includes(sel))sel='';
+  shell(CT,'bot',`${hdr('Consulta')}<div class=s><h3>Sua próxima consulta</h3><p>${textoCons(r)}</p>${avisoFechado(r)}${r.c&&!r.c.antiga?'<button class=ghost id=desm>Desmarcar</button>':''}</div>
+  <div class=s><h3>${r.c?'Remarcar':'Marcar'} consulta</h3><small>Aparecem aqui só os dias em que o Ricardo abriu a agenda.</small>
+  <div class=dias>${r.abertos.map(d=>`<button data-dia=${d} class="${d===sel?'on':''}">${dCurta(d)}</button>`).join('')||'<p class=m>Nenhum dia aberto no momento.</p>'}</div>
+  <label>Horário<input type=time id=hh value="${hora}"></label><button class=btn id=ok>Confirmar no app</button><p class=m id=ce>${aviso}</p>
+  <small>A ligação é pelo Optum. Confirme o mesmo dia e horário por lá também.</small></div>`);
+  bindOut();
+  document.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{sel=b.dataset.dia;aviso='';draw()});
+  $('#ok').onclick=async()=>{hora=$('#hh').value;if(!sel||!hora)return $('#ce').textContent='Escolha um dia e um horário.';
+   $('#ok').disabled=true;const{error}=await sb.rpc('mf_marcar',{p_dia:sel,p_hora:hora});
+   aviso=error?'Não foi possível marcar: '+esc(error.message):'Consulta marcada no app ✓ Agora confirme pelo Optum.';draw()};
+  if($('#desm'))$('#desm').onclick=async()=>{if(!confirm('Desmarcar a consulta?'))return;const{error}=await sb.rpc('mf_desmarcar');aviso=error?'Erro: '+esc(error.message):'Consulta desmarcada. Avise também pelo Optum.';draw()}};
+ await draw();ouvir(draw)}
+
+async function agendaRicardo(){
+ let mes=new Date(new Date().getFullYear(),new Date().getMonth(),1),alive=true;STOP=()=>alive=false;
+ const draw=async()=>{
+  const[g,{data:P}]=await Promise.all([agenda(),sb.from('profiles').select('id,nome').eq('role','client')]);if(!alive)return;
+  const nomes=Object.fromEntries((P||[]).map(p=>[p.id,p.nome])),y=mes.getFullYear(),m=mes.getMonth();
+  let cel=['D','S','T','Q','Q','S','S'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat(mes.getDay());
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const d=new Date(y,m,i).toLocaleDateString('sv-SE'),n=g.cons.filter(c=>c.dia===d).length,on=g.abertos.includes(d);
+   cel+=`<button data-d=${d} class="${on?'on':''}" aria-pressed=${on} ${d<hoje()?'disabled':''}>${i}<i>${n?'📞'+n:''}</i></button>`}
+  shell(TB(),'agenda',`${hdr('Agenda')}${g.erro?`<p class=down>Erro: ${esc(g.erro)}</p>`:''}<div class=s><div class=tkh><button class=link id=ant aria-label="Mês anterior">‹</button><h3>${mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h3><button class=link id=prox aria-label="Próximo mês">›</button></div>
+  <small>Toque num dia para abrir (verde) ou fechar a agenda.</small><div class=cal>${cel}</div></div>
+  <div class=s><h3>Próximas consultas</h3>${g.cons.map(c=>`<div class=r><span><button class=link data-id="${c.client_id}" data-n="${esc(nomes[c.client_id]||'Cliente')}">${esc(nomes[c.client_id]||'Cliente')}</button>${g.abertos.includes(c.dia)?'':'<br><small class=down>dia fechado: pedir para remarcar</small>'}</span><b>${dCurta(c.dia)} ${hm(c.hora)}</b></div>`).join('')||'<p class=m>Ninguém marcou ainda.</p>'}</div>`);
+  bindOut();
+  $('#ant').onclick=()=>{mes=new Date(y,m-1,1);draw()};$('#prox').onclick=()=>{mes=new Date(y,m+1,1);draw()};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const d=b.dataset.d,aberto=g.abertos.includes(d),n=g.cons.filter(c=>c.dia===d).length;
+   if(aberto&&n&&!confirm(`${n} consulta(s) neste dia. Fechar mesmo assim? O cliente verá que precisa remarcar.`))return;
+   const{error}=aberto?await sb.from('agenda_dias').delete().eq('dia',d):await sb.from('agenda_dias').insert({dia:d});
+   if(error)alert('Erro: '+error.message);draw()});
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n))};
+ await draw();ouvir(draw)}
+
+// ===== Tela do cliente, ao vivo =====
+async function clientLive(tab,html,bind){
+ const id=ME.id;let alive=true;
+ const fetchD=async()=>{const{data}=await sb.from('snapshots').select('data').eq('client_id',id).maybeSingle();D=norm(data?.data)};
+ const draw=()=>{if(!alive)return;
+  const keep=['ls','ln','lv'].map(i=>[i,$('#'+i)?.value,document.activeElement?.id===i]);
+  shell(CT,tab,html(D));bindOut();bind&&bind(reload);
+  keep.forEach(([i,v,f])=>{const e=$('#'+i);if(e&&v!==undefined){e.value=v;if(f)e.focus()}})};
+ const reload=async()=>{await fetchD();draw()};
+ await fetchD();draw();
+ const ch=sb.channel('c'+id+uid()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'snapshots',filter:'client_id=eq.'+id},reload).subscribe();
+ CH.push(ch);STOP=()=>alive=false}
+
 const EMO={entradas:'💰',compromissos:'🧾',fixas:'🏠',variaveis:'🛒',sazonais:'🗓️'};
 function view(d){
  return summary(d)+SEC.map(([k,t,h])=>d[k].length?`<details class=acc><summary><span>${EMO[k]} ${t}</span><b>${brl(sum(d[k]))}</b></summary><small>${h}</small>${d[k].map(r=>`<div class=r><span>${esc(r.n)}</span><b>${brl(r.v)}</b></div>`).join('')}</details>`:'').join('')
@@ -138,9 +318,18 @@ const bindOut=()=>{$('#out').onclick=async()=>{await sb.auth.signOut();location.
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
 const mail=t=>slug(t)+'@clientes.app';
 
+// ===== Instalar na tela de início =====
+let PROMPT;const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PROMPT=e});
+addEventListener('appinstalled',()=>$('#inst')?.remove());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function instalar(){
+ if(PROMPT){PROMPT.prompt();await PROMPT.userChoice;PROMPT=null;return}
+ alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone: abra este link no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".')}
+
 // ===== Assistente Ricardo (chatbot) =====
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function chatShell(logged){app.innerHTML=`<main>${logged?hdr('Assistente Ricardo'):'<div class=h><b>Assistente Ricardo</b></div>'}<div id=cv></div><div id=ca class=ca></div></main>`;if(logged)bindOut()}
+function chatShell(logged){app.innerHTML=`<main>${logged?hdr('Assistente Ricardo'):'<div class=h><b>Assistente Ricardo</b></div>'}${instalado()?'':'<button class=ghost id=inst>📲 Instalar na tela de início</button>'}<div id=cv></div><div id=ca class=ca></div></main>`;if(logged)bindOut();if($('#inst'))$('#inst').onclick=instalar}
 function say(t,me){const d=document.createElement('div');d.className='mg'+(me?' me':'');d.textContent=t;$('#cv').appendChild(d);window.scrollTo(0,document.body.scrollHeight)}
 const bot=async t=>{await wait(350);say(t)};
 const chips=o=>new Promise(r=>{const a=$('#ca');a.innerHTML=o.map((x,i)=>`<button class=chip data-i="${i}">${esc(x)}</button>`).join('');a.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;a.innerHTML='';say(o[i],1);r(+i)}});
@@ -161,30 +350,30 @@ async function loginFlow(){
  await boot()}
 
 async function cadastroFlow(){
+ await bot('Para criar o cadastro, digite o código de convite que o Ricardo te enviou.');const convite=(await ask('Código de convite')).toUpperCase().replace(/\s/g,'');
  await bot('Vamos lá! Qual é o seu primeiro nome?');const n=await ask('Nome');
  await bot('E o sobrenome?');const sn=await ask('Sobrenome');
  await bot('Agora crie uma senha com pelo menos 6 caracteres.');let p=await ask('Senha','password');
  while(p.length<6){await bot('Essa senha ficou curta. Use 6 ou mais caracteres.');p=await ask('Senha','password')}
  const nome=n+' '+sn;
- const{data,error}=await sb.auth.signUp({email:mail(nome),password:p,options:{data:{nome}}});
- if(error){await bot(/registered|exists/i.test(error.message)?'Já existe um cadastro com esse nome. Use outro sobrenome ou faça login.':'Não consegui criar o cadastro: '+error.message);return (await chips(['Tentar de novo','Fazer login']))?loginFlow():cadastroFlow()}
+ const{data,error}=await sb.auth.signUp({email:mail(nome),password:p,options:{data:{nome,convite}}});
+ if(error){await bot(/registered|exists/i.test(error.message)?'Já existe um cadastro com esse nome. Use outro sobrenome ou faça login.':/database/i.test(error.message)?'Não consegui criar o cadastro. Confira se o código de convite está certo: cada um vale para uma pessoa, por 7 dias.':'Não consegui criar o cadastro: '+error.message);return (await chips(['Tentar de novo','Fazer login']))?loginFlow():cadastroFlow()}
  if(data.session)return boot();
  await bot('Cadastro feito! Agora faça o seu login.');loginFlow()}
 
-async function loadD(){const{data}=await sb.from('snapshots').select('data').eq('client_id',ME.id).maybeSingle();D={...EMPTY(),...(data?.data||{})}}
+async function loadD(){const{data}=await sb.from('snapshots').select('data').eq('client_id',ME.id).maybeSingle();D=norm(data?.data)}
 async function botMenu(first){
  clean();chatShell(true);
  const nome=ME.nome.split(' ')[0],adm=ME.role==='admin';
  await bot(first?`Oi, ${nome}! Login feito com sucesso ✅`:`Posso ajudar com mais alguma coisa, ${nome}?`);
  await bot('O que você quer ver?');
- const O=ME.role==='client'?[['🚪 Entrar',()=>go('fotos')],['📅 Próxima consulta',botConsulta],['📊 Minha planilha',botPlanilha],['💸 Registrar gasto ou entrada',()=>go('lan')],['✉️ Deixar recado ao Ricardo',()=>go('msg')]]
-  :ME.role==='owner'?[['🚪 Entrar',()=>go('cli')],['🎫 Chamados',()=>go('sup')]]:[['🚪 Entrar',()=>go('cli')]];
+ const O=ME.role==='client'?[['🚪 Entrar',()=>go('fotos')],['📅 Consulta',botConsulta],['📊 Minha planilha',botPlanilha],['📈 Minha evolução',()=>go('evo')],['💬 Falar com o Ricardo',()=>go('msg')],['📁 Meus arquivos',()=>go('arq')],['🎫 Abrir chamado',()=>go('sup')]]
+  :[['🚪 Entrar',()=>go('cli')],['📅 Agenda',()=>go('agenda')],['💬 Mensagens',()=>go('inbox')],[ME.role==='owner'?'🎫 Chamados':'🎫 Abrir chamado',()=>go('sup')]];
  O[await chips(O.map(o=>o[0]))][1]()}
 async function botConsulta(){
- await loadD();const c=D.proxima;
- const dt=c&&c.data?new Date(c.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}):'';
- await bot(dt?`Sua próxima consulta é ${dt}${c.hora?', às '+c.hora:''}.${c.obs?' '+c.obs:''}`:'Ainda não há consulta marcada. O Ricardo vai te avisar quando agendar.');
- (await chips(['Voltar ao menu','Entrar']))?go('fotos'):botMenu()}
+ const r=await proxima(ME.id);
+ await bot(r.c?`Sua próxima consulta é ${textoCons(r)}.${r.fechado?' Este dia foi fechado na agenda, então é preciso remarcar.':''}`:textoCons(r));
+ (await chips([r.c?'Remarcar consulta':'Marcar consulta','Voltar ao menu']))?botMenu():go('cons')}
 async function botPlanilha(){
  await loadD();const k=calc(D);
  await bot(`Neste mês entram ${brl(k.e)} e ${k.sob>=0?'sobram':'faltam'} ${brl(Math.abs(k.sob))}. Sua margem está em ${k.m.toFixed(1)}% (a meta é 20%).`);
@@ -198,23 +387,21 @@ async function boot(){
   await sb.from('profiles').upsert({id:u.id,nome,email:u.email,role:'client'},{onConflict:'id',ignoreDuplicates:true});
   await sb.from('snapshots').upsert({client_id:u.id,data:{}},{onConflict:'client_id',ignoreDuplicates:true});
   ({data:p}=await get())}
- if(!p){await sb.auth.signOut();return botStart('Não foi possível carregar seu cadastro. Rode o supabase-final.sql no Supabase.')}
+ if(!p){await sb.auth.signOut();return botStart('Não foi possível carregar seu cadastro. Rode o supabase-completo.sql no Supabase.')}
  ME=p;botMenu(true)}
 
-let CH=[],ME,EM='app',RT={},LV='app';
-const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['lan','Lançar','💸'],['evo','Evolução','📈'],['mais','Mais','➕']],AT=[['bot','Início','🤖'],['cli','Clientes','👥']],OT=[...AT,['sup','Chamados','🎫']];
+let CH=[],ME,STOP;
+const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['evo','Evolução','📈'],['msg','Mensagens','💬'],['arq','Arquivos','📁'],['sup','Chamado','🎫']],ST=[['bot','Início','🤖'],['cli','Clientes','👥'],['agenda','Agenda','📅'],['inbox','Mensagens','💬']],AT=[...ST,['sup','Chamado','🎫']],OT=[...ST,['sup','Chamados','🎫']];
 const TB=()=>ME.role==='client'?CT:ME.role==='owner'?OT:AT;
-const clean=()=>{CH.forEach(c=>sb.removeChannel(c));CH=[];RT={}};
+const clean=()=>{STOP&&STOP();STOP=null;CH.forEach(c=>sb.removeChannel(c));CH=[];MSG=null};
 function shell(tabs,cur,body){
  app.innerHTML=`<main>${body}</main><nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${k===cur?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
-function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,arq:clientArq,lan:clientLan,evo:clientEvo,mais:maisPage,msg:clientMsg,sup:()=>ME.role==='owner'?chamados():chamadoForm(),cli:adminList})[t]()}
+function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,arq:clientArq,sup:()=>ME.role==='owner'?chamados():chamadoForm(),cli:adminList,evo:clientEvo,msg:clientMsg,inbox,cons:clientCons,agenda:agendaRicardo})[t]()}
 
-async function clientFotos(){
- const id=ME.id;const{data}=await sb.from('snapshots').select('data').eq('client_id',id).maybeSingle();D={...EMPTY(),...(data?.data||{})};
- const draw=()=>{shell(CT,'fotos',`${hdr('Olá, '+ME.nome.split(' ')[0]+'!')}<small>Ricardo: acompanhe aqui, ao vivo, tudo o que a gente conversar 👇</small>${view(D)}${WHATS?`<a href="https://wa.me/${WHATS}"><button style="width:100%;margin-top:16px">Falar com o Ricardo</button></a>`:''}`);bindOut();bindPat()};
- draw();
- CH.push(sb.channel('c'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'snapshots',filter:'client_id=eq.'+id},p=>{D={...EMPTY(),...p.new.data};draw()}).subscribe())}
+function clientFotos(){
+ clientLive('fotos',d=>`${hdr('Olá, '+ME.nome.split(' ')[0]+'!')}<small>Acompanhe aqui, ao vivo, tudo o que você e o Ricardo atualizam.</small><div class=s id=cons></div>${modoBar()}${lancForm()}${MODO==='planilha'?grid(d,false):view(d)}${meus(d)}${WHATS?`<a href="https://wa.me/${WHATS}"><button style="width:100%;margin-top:16px">Falar pelo WhatsApp</button></a>`:''}`,
+  reload=>{cardCons();bindModo(()=>D,ME.nome,()=>go('fotos'));bindLanc(reload);if(MODO==='app')bindPat()}).then(()=>ouvir(cardCons))}
 
 const BK=()=>sb.storage.from('arquivos');
 async function showFiles(el,uid,adm){
@@ -226,8 +413,12 @@ async function openFile(p,n){
  if(/\.xlsx?$/i.test(n)){const{data}=await BK().download(p);const wb=XLSX.read(await data.arrayBuffer());
   $('#vw').innerHTML=wb.SheetNames.map(s=>`<h3>${esc(s)}</h3><div style="overflow:auto">${XLSX.utils.sheet_to_html(wb.Sheets[s],{header:'',footer:''})}</div>`).join('');$('#vw').scrollIntoView()}
  else{const{data}=await BK().createSignedUrl(p,120);if(!window.open(data.signedUrl,'_blank'))location.href=data.signedUrl}}
-function clientArq(){
- shell(CT,'mais',`${hdr('Arquivos')}<small>Documentos e planilhas que o Ricardo disponibilizou para você. Planilhas Excel abrem aqui mesmo.</small><div class=s id=fl></div><div id=vw></div>`);
+// Link da planilha ao vivo (OneDrive, SharePoint ou Google Sheets): só endereços https desses serviços
+const XL_OK=/(^|\.)(1drv\.ms|onedrive\.live\.com|sharepoint\.com|office\.com|docs\.google\.com)$/i;
+function linkExcel(u){try{const x=new URL(String(u).trim());return x.protocol==='https:'&&XL_OK.test(x.hostname)?x.href:''}catch{return ''}}
+async function clientArq(){
+ await loadD();const l=linkExcel(D.excel);
+ shell(CT,'arq',`${hdr('Arquivos')}${l?`<div class=s><h3>📗 Minha fotografia no Excel</h3><small>Esta planilha se atualiza sozinha quando o Ricardo faz alterações.</small><a href="${esc(l)}" target=_blank rel="noopener noreferrer"><button class=btn>Abrir no Excel</button></a></div>`:''}<small>Documentos e planilhas que o Ricardo disponibilizou para você. Planilhas Excel abrem aqui mesmo.</small><div class=s id=fl></div><div id=vw></div>`);
  bindOut();showFiles($('#fl'),ME.id,false)}
 
 function importFoto(ws){
@@ -244,7 +435,7 @@ function importFoto(ws){
  return out}
 
 function chamadoForm(){
- shell(CT,'mais',`${hdr('Abrir chamado')}<div class=s id=cf><h3>Como podemos ajudar? 🛟</h3><small>Conte o que aconteceu e o Ricardo vai cuidar do resto.</small><input id=ta placeholder="Assunto"><textarea id=tm rows=6 placeholder="Descreva o que você precisa"></textarea><button id=tn class=btn>Enviar chamado</button><p id=er class=m></p></div>`);
+ shell(TB(),'sup',`${hdr('Abrir chamado')}<div class=s id=cf><h3>Como podemos ajudar? 🛟</h3><small>Conte o que aconteceu e o suporte vai cuidar do resto.</small><input id=ta placeholder="Assunto"><textarea id=tm rows=6 placeholder="Descreva o que você precisa"></textarea><button id=tn class=btn>Enviar chamado</button><p id=er class=m></p></div>`);
  bindOut();
  $('#tn').onclick=async()=>{const a=$('#ta').value.trim(),m=$('#tm').value.trim();
   if(!a||!m)return $('#er').textContent='Preencha o assunto e a mensagem.';
@@ -267,150 +458,87 @@ async function chamados(){
    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Chamados');XLSX.writeFile(wb,'chamados_'+new Date().toISOString().slice(0,10)+'.xlsx')}};
  draw()}
 
-
-// ===== Lançamentos, evolução, recados e exportação =====
-const MES=()=>new Date().toISOString().slice(0,7);
-const hoje=()=>new Date().toISOString().slice(0,10);
-const fmtd=d=>d?d.split('-').reverse().join('/'):'';
-const RE={conquista:'🏆 Conquista',recado:'💬 Recado',duvida:'❓ Dúvida'};
-function rt(name,table,filter,fn){if(RT[name])sb.removeChannel(RT[name]);RT[name]=sb.channel(name).on('postgres_changes',{event:'*',schema:'public',table,filter},fn).subscribe();CH.push(RT[name])}
-const typing=el=>el.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea');
-
-async function lanBox(el,uid,adm,nome){
- let L=[],tp='gasto';
- const load=async()=>{const{data}=await sb.from('lancamentos').select('*').eq('client_id',uid).order('data',{ascending:false}).order('created_at',{ascending:false});L=data||[];draw()};
- const tiles=()=>{const M=L.filter(x=>(x.data||'').slice(0,7)===MES()),tt=t=>M.filter(x=>x.tipo===t).reduce((s,x)=>s+(+x.valor||0),0),en=tt('entrada'),ga=tt('gasto');
-  return `<div class=t3><div style="background:#e6f7d4">Entradas<b>${brl(en)}</b></div><div style="background:#ffe3df">Gastos<b>${brl(ga)}</b></div><div style="background:#e4ecff">Saldo<b>${brl(en-ga)}</b></div></div>`};
- const draw=()=>{
-  const mes=new Date().toLocaleDateString('pt-BR',{month:'long'});
-  const form=`<div class=seg><button data-tp=gasto class="${tp==='gasto'?'on':''}">🔻 Gasto</button><button data-tp=entrada class="${tp==='entrada'?'on':''}">🔺 Entrada</button></div><input id=ld placeholder="Descrição (ex.: mercado)"><div class=row><input id=lv type=number inputmode=decimal placeholder="Valor"><input id=ldt type=date value="${hoje()}"></div><button class=btn id=la>Registrar</button>
-   <div style="margin-top:12px">${L.slice(0,30).map(x=>`<div class=r><span>${x.tipo==='entrada'?'🔺':'🔻'} ${esc(x.descricao)}<br><small>${fmtd(x.data)}</small></span><span><b style="color:${x.tipo==='entrada'?'#15803d':'#b91c1c'}">${x.tipo==='entrada'?'+':'-'}${brl(x.valor)}</b> <button class=link data-ld="${x.id}">✕</button></span></div>`).join('')||'<p class=m>Nenhum lançamento ainda.</p>'}</div>`;
-  const grid=`<div style="overflow:auto"><table class=gt><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th><th></th></tr>${L.map(x=>`<tr><td><input type=date value="${x.data||''}" data-lid="${x.id}" data-lf=data></td><td><select data-lid="${x.id}" data-lf=tipo><option value=gasto ${x.tipo==='gasto'?'selected':''}>Gasto</option><option value=entrada ${x.tipo==='entrada'?'selected':''}>Entrada</option></select></td><td><input value="${esc(x.descricao)}" data-lid="${x.id}" data-lf=descricao></td><td><input type=number inputmode=decimal value="${x.valor}" data-lid="${x.id}" data-lf=valor></td><td><button class=link data-ld="${x.id}">✕</button></td></tr>`).join('')}</table></div><button class=btn id=ln>+ Nova linha</button>`;
-  el.innerHTML=`<div class=s><h3>💸 Lançamentos de ${mes}</h3><div class=seg><button data-lv=app class="${LV==='app'?'on':''}">📱 No app</button><button data-lv=plan class="${LV==='plan'?'on':''}">📊 Em planilha</button></div><div id=lt>${tiles()}</div>${LV==='app'?form:grid}<button class=btn id=lx>📥 Exportar planilha (Excel)</button></div>`};
- el.onclick=async e=>{const q=e.target.dataset,id=e.target.id;
-  if(q.lv){LV=q.lv;draw()}
-  else if(q.tp){tp=q.tp;draw()}
-  else if(q.ld){await sb.from('lancamentos').delete().eq('id',q.ld);load()}
-  else if(id==='la'){const d=$('#ld').value.trim(),v=+$('#lv').value;if(!d||!v)return;await sb.from('lancamentos').insert({client_id:uid,tipo:tp,descricao:d,valor:v,data:$('#ldt').value||hoje()});load()}
-  else if(id==='ln'){await sb.from('lancamentos').insert({client_id:uid,tipo:'gasto',descricao:'',valor:0,data:hoje()});load()}
-  else if(id==='lx')exportCliente(uid,nome)};
- el.onchange=async e=>{const q=e.target.dataset;if(!q.lid)return;
-  const x=L.find(r=>r.id===q.lid),val=q.lf==='valor'?(+e.target.value||0):e.target.value;if(x)x[q.lf]=val;
-  await sb.from('lancamentos').update({[q.lf]:val}).eq('id',q.lid);$('#lt').innerHTML=tiles()};
- await load();
- rt('l'+uid,'lancamentos','client_id=eq.'+uid,()=>{if(!typing(el))load()})}
-function clientLan(){
- shell(CT,'lan',`${hdr('Lançar')}<small>Registre o que entrou e o que saiu. Escolha usar o app ou uma planilha: os dois ficam atualizados e o Ricardo acompanha ao vivo.</small><div id=lb></div>`);
- bindOut();lanBox($('#lb'),ME.id,false,ME.nome)}
-
-async function evoBox(el,uid){
- const{data}=await sb.from('historico').select('mes,resumo').eq('client_id',uid).order('mes');const H=data||[];
- const mn=m=>{const[y,mm]=m.split('-');return['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+mm-1]+'/'+y.slice(2)};
- if(H.length<2){el.innerHTML=`<div class=s><h3>📈 Evolução</h3><p class=m>${H.length?'Já existe a fotografia de '+mn(H[0].mes)+'. ':''}Quando o Ricardo registrar a próxima fotografia, aparece aqui o quanto melhorou em cada parte.</p></div>`;return}
- const a=H[0].resumo,b=H[H.length-1].resumo;
- const IT=[['💰','Entradas','e',1],['📌','Compromissos','c',-1],['🏠','Fixas','f',-1],['🛒','Variáveis','v',-1],['🎁','Sazonais','s',-1],['✨','Sobra do mês','sob',1]];
- const cards=IT.map(([ic,l,k,dir])=>{const x=+a[k]||0,y=+b[k]||0,p=x?(y-x)/Math.abs(x)*100:(y?100*Math.sign(y):0),mel=p*dir;
-  return `<div class=ev><div class=evh><span>${ic} ${l}</span><span class="tag ${mel>=0?'resolvido':'aberto'}">${mel>=0?'▲ melhorou':'▼ piorou'} ${Math.abs(mel).toFixed(0)}%</span></div><small>${brl(x)} → ${brl(y)}</small><div class=mbar><u style="width:${Math.min(100,Math.abs(mel))}%;background:${mel>=0?'#16a34a':'#ef4444'}"></u></div></div>`}).join('');
- const ms=H.map(h=>+h.resumo.m||0),lo=Math.min(...ms),hi=Math.max(...ms),sp=ms.map((v,i)=>`${10+i*(280/(ms.length-1))},${70-(hi===lo?25:(v-lo)/(hi-lo)*55)}`).join(' ');
- const dm=(+b.m||0)-(+a.m||0);
- el.innerHTML=`<div class=hero><small>Sua margem desde ${mn(H[0].mes)}</small><div class=num>${(+a.m||0).toFixed(1)}% → ${(+b.m||0).toFixed(1)}%</div><span class=pill>${dm>=0?'▲ +':'▼ '}${dm.toFixed(1)} pontos em ${H.length} fotografias</span></div>
- <div class=s><h3>Margem mês a mês</h3><svg viewBox="0 0 300 80" width="100%" style="display:block"><polyline points="${sp}" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${ms.map((v,i)=>`<circle cx="${10+i*(280/(ms.length-1))}" cy="${70-(hi===lo?25:(v-lo)/(hi-lo)*55)}" r="4.5" fill="#c8f169" stroke="#0a0a0a" stroke-width="2"/>`).join('')}</svg>${H.map(h=>`<div class=r><span>${mn(h.mes)}</span><b>${brl(h.resumo.sob)} · ${(+h.resumo.m||0).toFixed(1)}%</b></div>`).join('')}</div>
- <div class=s><h3>O que melhorou em cada parte</h3><small>Comparando a primeira com a última fotografia.</small>${cards}</div>`}
-function clientEvo(){shell(CT,'evo',`${hdr('Minha evolução')}<div id=eb></div>`);bindOut();evoBox($('#eb'),ME.id)}
-
-async function clientMsg(){
- let tp='recado';
- shell(CT,'mais',`${hdr('Recados')}<small>Fale direto com o Ricardo: conte uma conquista, tire uma dúvida ou deixe um recado.</small><div class=s><div class=seg>${Object.entries(RE).map(([k,l])=>`<button data-tp="${k}" class="${k===tp?'on':''}">${l}</button>`).join('')}</div><textarea id=rx rows=4 placeholder="Escreva aqui..."></textarea><button class=btn id=rs>Enviar ao Ricardo</button><p class=m id=er></p></div><div id=rl></div>`);
- bindOut();
- const load=async()=>{const{data}=await sb.from('recados').select('*').eq('client_id',ME.id).order('created_at',{ascending:false});
-  $('#rl').innerHTML=(data||[]).map(r=>`<div class=tk><div class=tkh><b>${RE[r.tipo]||r.tipo}</b><span class="tag ${r.lido?'resolvido':'aberto'}">${r.lido?'Lido ✓':'Enviado'}</span></div><p>${esc(r.texto)}</p><small>${fmt(r.created_at)}</small></div>`).join('')};
- document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{tp=b.dataset.tp;document.querySelectorAll('[data-tp]').forEach(x=>x.classList.toggle('on',x===b))});
- $('#rs').onclick=async()=>{const t=$('#rx').value.trim();if(!t)return $('#er').textContent='Escreva uma mensagem primeiro.';
-  const{error}=await sb.from('recados').insert({client_id:ME.id,tipo:tp,texto:t});
-  if(error)return $('#er').textContent='Não foi possível enviar. Tente de novo.';
-  $('#rx').value='';$('#er').textContent='Enviado! O Ricardo vai ver. ✅';load()};
- await load();rt('rm','recados','client_id=eq.'+ME.id,load)}
-
-async function recadosAdm(el,uid){
- const load=async()=>{const{data}=await sb.from('recados').select('*').eq('client_id',uid).order('created_at',{ascending:false});const R=data||[];
-  el.innerHTML=`<div class=s><h3>✉️ Recados do cliente</h3>${R.map(r=>`<div class=tk><div class=tkh><b>${RE[r.tipo]||r.tipo}</b>${r.lido?'':'<span class="tag aberto">NOVO</span>'}</div><p>${esc(r.texto)}</p><small>${fmt(r.created_at)}</small></div>`).join('')||'<p class=m>Nenhum recado ainda.</p>'}</div>`;
-  if(R.some(r=>!r.lido))await sb.from('recados').update({lido:true}).eq('client_id',uid).eq('lido',false)};
- await load();rt('r'+uid,'recados','client_id=eq.'+uid,()=>load())}
-
-function maisPage(){
- shell(CT,'mais',`${hdr('Mais opções')}<button class=ghost data-go=msg>✉️ Recados para o Ricardo<br><small>Conquistas, dúvidas e avisos</small></button><button class=ghost data-go=arq>📁 Arquivos<br><small>Documentos e planilhas do Ricardo</small></button><button class=ghost data-go=sup>🎫 Abrir chamado<br><small>Problemas com o aplicativo</small></button>`);
- bindOut();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
-
-async function exportCliente(uid,nome,d){
- const[l,h,sn]=await Promise.all([sb.from('lancamentos').select('*').eq('client_id',uid).order('data'),sb.from('historico').select('*').eq('client_id',uid).order('mes'),d?null:sb.from('snapshots').select('data').eq('client_id',uid).maybeSingle()]);
- d=d||{...EMPTY(),...(sn?.data?.data||{})};
- const k=calc(d),fo=[];SEC.forEach(([key,t])=>(d[key]||[]).forEach(r=>fo.push({Bloco:t,Nome:r.n,Valor:+r.v||0})));
- fo.push({},{Bloco:'TOTAIS',Nome:'Entradas',Valor:k.e},{Nome:'Compromissos',Valor:k.c},{Nome:'Fixas',Valor:k.f},{Nome:'Variáveis (x4)',Valor:k.v},{Nome:'Sazonais (/12)',Valor:k.s},{Nome:'Sobra do mês',Valor:k.sob},{Nome:'Margem (%)',Valor:+k.m.toFixed(1)});
- const wb=XLSX.utils.book_new(),add=(r,n)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r),n);
- add(fo,'Fotografia');
- add((l.data||[]).map(x=>({Data:fmtd(x.data),Tipo:x.tipo==='entrada'?'Entrada':'Gasto',Descrição:x.descricao,Valor:+x.valor})),'Lançamentos');
- add((h.data||[]).map(x=>({Mês:x.mes,Entradas:x.resumo.e,Compromissos:x.resumo.c,Fixas:x.resumo.f,Variáveis:x.resumo.v,Sazonais:x.resumo.s,Sobra:x.resumo.sob,'Margem %':+(+x.resumo.m).toFixed(1)})),'Evolução');
- XLSX.writeFile(wb,'planilha_'+slug(nome||'cliente')+'.xlsx')}
-
-function gridEditor(){
- const rows=SEC.flatMap(([k])=>D[k].map((r,i)=>`<tr><td><select data-mv="${k}:${i}">${SEC.map(([k2,t2])=>`<option value=${k2} ${k2===k?'selected':''}>${t2.split(' ')[0]}</option>`).join('')}</select></td><td><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n></td><td><input type=number inputmode=decimal value="${r.v??''}" data-k=${k} data-i=${i} data-f=v></td><td><button class=link data-del="${k}:${i}">✕</button></td></tr>`));
- return `<div class=s><h3>📊 Modo planilha</h3><small>Edite como no Excel. O cliente vê mudar ao vivo.</small><div style="overflow:auto"><table class=gt><tr><th>Bloco</th><th>Nome</th><th>Valor</th><th></th></tr>${rows.join('')}</table></div><div class=row style="margin-top:8px"><select id=gnk>${SEC.map(([k,t])=>`<option value=${k}>${t.split(' ')[0]}</option>`).join('')}</select><button data-addg=1>+ Linha</button></div></div>`}
-
-const GS_TPL="// Ligacao Google Planilhas -> App do Ricardo\n// Gerado pelo app. Nao compartilhe este codigo: ele contem a chave desta ligacao.\nvar CFG = {url: '%URL%', client_id: '%CID%', token: '%TOK%', aba: /fotografia/i};\n\nfunction parseFoto(v) {\n  var K = {entradas: /^ENTRADAS$/, compromissos: /^COMPROMISSOS/, fixas: /^FIXAS/, variaveis: /^VARI.VEIS/, sazonais: /^SAZONAIS/, plano: /^PLANO DE A/};\n  var out = {}, seen = {};\n  for (var r = 0; r < v.length; r++) for (var c = 0; c < (v[r] || []).length; c++) {\n    var t = (v[r] || [])[c];\n    if (typeof t !== 'string') continue;\n    for (var k in K) if (!seen[k] && K[k].test(t.trim().toUpperCase())) {\n      seen[k] = 1;\n      var it = [];\n      for (var i = r + 1; i <= r + 20 && i < v.length; i++) {\n        var n = '', x = null;\n        for (var j = c; j < c + 3; j++) {\n          var y = (v[i] || [])[j];\n          if (typeof y === 'string') { if (y.trim().length > n.length) n = y.trim(); }\n          else if (typeof y === 'number') x = y;\n        }\n        if (/^(total|por )/i.test(n)) break;\n        if (!n) { if (x !== null) break; continue; }\n        if (k === 'plano') { if (!/^RE:/i.test(n)) it.push({t: n}); }\n        else it.push({n: n, v: x === null ? 0 : x});\n      }\n      out[k] = it;\n    }\n  }\n  return out;\n}\n\nfunction enviar(e) {\n  var sh = (e && e.range) ? e.range.getSheet() : SpreadsheetApp.getActiveSheet();\n  if (!CFG.aba.test(sh.getName())) return;\n  var data = parseFoto(sh.getDataRange().getValues());\n  UrlFetchApp.fetch(CFG.url, {method: 'post', contentType: 'application/json', muteHttpExceptions: true,\n    payload: JSON.stringify({client_id: CFG.client_id, token: CFG.token, data: data})});\n}\n\n// Rode esta funcao UMA vez (botao Executar) e autorize o acesso.\nfunction instalar() {\n  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });\n  ScriptApp.newTrigger('enviar').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();\n  ScriptApp.newTrigger('enviar').forSpreadsheet(SpreadsheetApp.getActive()).onChange().create();\n  enviar();\n}\n";
-async function sheetLink(el,uid){
- const{data}=await sb.from('planilha_sync').select('token').eq('client_id',uid).maybeSingle();
- const novoTok=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
- const draw=tok=>{
-  const code=tok?GS_TPL.replace('%URL%',URL_SB+'/functions/v1/sync').replace('%CID%',uid).replace('%TOK%',tok):'';
-  el.innerHTML=`<div class=s><h3>🔗 Ligar Google Planilhas</h3><small>O que o Ricardo editar na planilha deste cliente aparece aqui em poucos segundos.</small>${tok?`<p class=m>✅ Ligação ativa. Cole o código abaixo no Apps Script da planilha.</p><textarea id=gst readonly rows=5 style="font-family:monospace;font-size:11px">${esc(code)}</textarea><button class=btn id=gsc>Copiar código</button><button class=ghost id=gsn>Gerar novo código (invalida o antigo)</button><button class=ghost id=gsd>Desligar ligação</button>`:'<button class=btn id=gsg>Gerar código de ligação</button>'}<details class=acc><summary>Como instalar na planilha</summary><small>1. Abra a planilha do cliente no Google Planilhas.<br>2. Extensões → Apps Script. Apague o que houver e cole o código.<br>3. Salve, escolha a função <b>instalar</b> e toque em Executar. Autorize o acesso.<br>4. Pronto: cada edição na aba "Fotografia do mês" é enviada ao app.</small></details></div>`;
-  const put=async t=>{await sb.from('planilha_sync').upsert({client_id:uid,token:t,updated_at:new Date().toISOString()});draw(t)};
-  if(!tok)$('#gsg').onclick=()=>put(novoTok());
-  else{$('#gsn').onclick=()=>put(novoTok());
-   $('#gsd').onclick=async()=>{await sb.from('planilha_sync').delete().eq('client_id',uid);draw(null)};
-   $('#gsc').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('#gsc').textContent='Copiado ✓'}catch(e){$('#gst').select()}}}};
- draw(data?.token||null)}
-
 async function adminList(){
  const{data}=await sb.from('profiles').select('id,nome,email').eq('role','client').order('nome');
- const{data:rn}=await sb.from('recados').select('client_id').eq('lido',false),cn={};(rn||[]).forEach(x=>cn[x.client_id]=(cn[x.client_id]||0)+1);
- shell(TB(),'cli',`${hdr('Clientes')}${(data||[]).map(c=>`<button class=ghost data-id="${c.id}" data-n="${esc(c.nome)}">${esc(c.nome)}${cn[c.id]?` <span class="tag aberto">✉️ ${cn[c.id]} novo(s)</span>`:''}</button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}`);
+ shell(TB(),'cli',`${hdr('Clientes')}<div class=s><h3>Convidar cliente</h3><small>Cada código vale para um cadastro, por 7 dias.</small><button class=btn id=gc>Gerar código de convite</button><div id=cod></div></div>${(data||[]).map(c=>`<button class=ghost data-id="${c.id}" data-n="${esc(c.nome)}">${esc(c.nome)}</button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}`);
  bindOut();
+ $('#gc').onclick=async()=>{const{data,error}=await sb.rpc('mf_criar_convite');
+  if(error)return $('#cod').innerHTML=`<p class=down>Erro: ${esc(error.message)}</p>`;
+  $('#cod').innerHTML=`<p class=big>${esc(data)}</p><button class=ghost id=cp>Copiar convite</button>`;
+  $('#cp').onclick=async()=>{const t=`Seu código de convite para o Minha Fotografia: ${data}\nCrie o cadastro em ${location.origin+location.pathname}`;
+   try{await navigator.clipboard.writeText(t);$('#cp').textContent='Copiado ✓'}catch{prompt('Copie o convite:',t)}}};
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n))}
 
-function save(){clearTimeout(timer);$('#st').textContent='Salvando…';
- timer=setTimeout(async()=>{const{error}=await sb.from('snapshots').update({data:D,updated_at:new Date().toISOString()}).eq('client_id',CID);$('#st').textContent=error?'Erro ao salvar. Confira a conexão.':'Salvo ✓ (o cliente já vê)'},500)}
-
-function formEditor(){
- return (EM==='plan'?gridEditor():SEC.map(([k,t,h])=>`<div class=s><h3>${t}</h3><small>${h}</small>${D[k].map((r,i)=>`<div class=row><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n placeholder="Nome"><input type=number inputmode=decimal value="${r.v??''}" data-k=${k} data-i=${i} data-f=v placeholder="0"><button data-del="${k}:${i}" aria-label="Remover">✕</button></div>`).join('')}<button class=ghost data-add=${k}>+ Adicionar linha</button></div>`).join(''))
- +`<div class=s><h3>Próxima consulta</h3><small>O cliente vê isso no Assistente.</small><input type=date id=pcd value="${D.proxima?.data||''}"><input type=time id=pch value="${D.proxima?.hora||''}"><input id=pco placeholder="Observação (ex.: ligação pelo Optum)" value="${esc(D.proxima?.obs||'')}"></div>`+`<div class=s><h3>Plano de ação</h3><small>Marque quando o cliente cumprir.</small>${D.plano.map((p,i)=>`<div class=pl><input type=checkbox data-pd=${i} ${p.done?'checked':''}><input value="${esc(p.t)}" data-pl=${i} placeholder="Próximo passo"><button class=link data-del="plano:${i}">✕</button></div>`).join('')}<button class=ghost data-add=plano>+ Adicionar passo</button></div>`
+function editor(D){
+ return SEC.map(([k,t,h])=>`<div class=s><h3>${t}</h3><small>${h}</small>${D[k].map((r,i)=>`<div class=row><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n placeholder="Nome"><input type=number inputmode=decimal value="${r.v??''}" data-k=${k} data-i=${i} data-f=v placeholder="0"><button data-del="${k}:${i}" aria-label="Remover">✕</button></div>`).join('')}<button class=ghost data-add=${k}>+ Adicionar linha</button></div>`).join('')
+ +`<div class=s><h3>Plano de ação</h3><small>Marque quando o cliente cumprir.</small>${D.plano.map((p,i)=>`<div class=pl><input type=checkbox data-pd=${i} ${p.done?'checked':''}><input value="${esc(p.t)}" data-pl=${i} placeholder="Próximo passo"><button class=link data-del="plano:${i}">✕</button></div>`).join('')}<button class=ghost data-add=plano>+ Adicionar passo</button></div>`
  +patCard(D.pat)}
 
-const editor=formEditor;
-async function editClient(id,nome){
- CID=id;const{data}=await sb.from('snapshots').select('data').eq('client_id',id).maybeSingle();D={...EMPTY(),...(data?.data||{})};
+// Junta o que veio do servidor com o que ainda não foi salvo (não perde lançamento do cliente)
+function merge(local,remote,apagados){
+ const out={...local};
+ SEC.forEach(([k])=>{const R=remote[k],ids=new Set(R.map(r=>r.id)),meusIds=new Set(local[k].map(r=>r.id));
+  out[k]=[...local[k].filter(r=>r.por!=='cliente'||ids.has(r.id)),...R.filter(r=>r.por==='cliente'&&!meusIds.has(r.id)&&!apagados.has(r.id))]});
+ return out}
+
+async function editClient(id,nome,aba='plan'){
+ clean();
+ const row=async()=>(await sb.from('snapshots').select('data,updated_at').eq('client_id',id).maybeSingle()).data;
+ const first=await row();
+ let E=norm(first?.data),VER=first?.updated_at||null,t,dirty=false,saving=false,rev=0,pend=false,alive=true,status='Salvo ✓ (o cliente já vê)';
+ const apagados=new Set();
+ const setSt=x=>{status=x;if(alive&&$('#st'))$('#st').textContent=x};
+ const save=()=>{dirty=true;rev++;setSt('Salvando…');clearTimeout(t);t=setTimeout(flush,500)};
+ async function flush(){
+  if(saving){t=setTimeout(flush,300);return}
+  saving=true;let ok=false;
+  for(let n=0;n<4&&!ok;n++){const sent=rev;
+   let q=sb.from('snapshots').update({data:E,updated_at:new Date().toISOString()}).eq('client_id',id);
+   q=VER?q.eq('updated_at',VER):q.is('updated_at',null);
+   const{data,error}=await q.select('updated_at');if(error)break;
+   if(data?.length){VER=data[0].updated_at;ok=true;if(rev===sent)dirty=false}
+   else{const r=await row();if(!r)break;VER=r.updated_at;E=merge(E,norm(r.data),apagados);pend=true}}
+  saving=false;setSt(ok?'Salvo ✓ (o cliente já vê)':'Erro ao salvar. Confira a conexão.');redrawSafe()}
+ // não redesenha enquanto o Ricardo está digitando, para não perder o cursor
+ const typing=()=>document.activeElement?.matches('main input:not([type=checkbox]):not([type=file]),main textarea,main select');
+ const redrawSafe=()=>{if(pend&&alive&&!typing()&&(aba==='plan'||aba==='evo')){pend=false;draw()}};
+ const verCons=async()=>{const r=await proxima(id);if(alive&&$('#pc'))$('#pc').innerHTML=`📅 Próxima consulta: <b>${textoCons(r)}</b>${r.fechado?' <span class=down>(dia fechado)</span>':''}`};
  const draw=()=>{
-  shell(TB(),'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button><p class=m id=st>Salvo ✓ (o cliente já vê)</p><div class=seg><button data-em=app class="${EM==='app'?'on':''}">📱 Editar no app</button><button data-em=plan class="${EM==='plan'?'on':''}">📊 Editar em planilha</button></div>${editor()}<div class=s><h3>📸 Fotografia do mês</h3><small>Salve o retrato deste mês para alimentar a aba Evolução do cliente.</small><input type=month id=hm value="${MES()}"><button class=btn id=hs>Salvar fotografia deste mês</button><p class=m id=hmsg></p></div><div id=lb></div><div id=eb></div><div id=rb></div><button class=btn id=xp>📥 Exportar planilha completa</button><div id=gs></div><div class=s><h3>Arquivos do cliente</h3><small>Tudo que você enviar aparece na aba Arquivos dele. Planilhas Excel abrem direto no app.</small><input type=file id=up multiple><div id=fl></div><div id=vw></div></div><div class=s><h3>Importar fotografia do Excel</h3><small>Lê a aba "Fotografia do mês" e preenche os blocos acima.</small><input type=file id=imp accept=".xlsx,.xls"></div><div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(D)}</div></div>`);
-  bindOut();$('#back').onclick=()=>go('cli');
-  showFiles($('#fl'),CID,true);
-  $('#hs').onclick=async()=>{const k=calc(D),{error}=await sb.from('historico').upsert({client_id:CID,mes:$('#hm').value,resumo:{e:k.e,c:k.c,f:k.f,v:k.v,s:k.s,sob:k.sob,m:k.m}});$('#hmsg').textContent=error?'Erro: '+error.message:'Fotografia de '+$('#hm').value+' salva ✓';evoBox($('#eb'),CID)};
-  $('#xp').onclick=()=>exportCliente(CID,nome,D);
-  lanBox($('#lb'),CID,true,nome);sheetLink($('#gs'),CID);evoBox($('#eb'),CID);recadosAdm($('#rb'),CID);
-  ['pcd','pch','pco'].forEach(i=>$('#'+i).oninput=()=>{D.proxima={data:$('#pcd').value,hora:$('#pch').value,obs:$('#pco').value};save()});
-  $('#up').onchange=async e=>{for(const f of e.target.files)await BK().upload(CID+'/'+Date.now()+'_'+f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_'),f);showFiles($('#fl'),CID,true)};
-  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer());D={...D,...importFoto(wb.Sheets[wb.SheetNames.find(n=>/fotografia/i.test(n))||wb.SheetNames[0]])};draw();save()};
-  bindPat(v=>{D.pat={ini:+v.ini||0,mes:+v.mes||0,meses:+v.meses||0,taxa:+v.taxa||0};save()});
+  const tabs=[['plan','Planilha'],['evo','Evolução'],['msg','Mensagens'],['files','Arquivos']];
+  const corpo={
+   plan:()=>`${modoBar()}<p class=m id=st>${status}</p>${MODO==='planilha'?grid(E,true):editor(E)+`<div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(E)}</div></div>`}`,
+   evo:()=>`<p class=m id=st>${status}</p><button class=btn id=mk>📌 Marcar evolução de hoje</button>${evolucao(E)}`,
+   msg:()=>msgBox(),
+   files:()=>`<p class=m id=st>${status}</p><div class=s><h3>Fotografia ao vivo no Excel</h3><small>Cole o link de compartilhamento do arquivo no OneDrive, SharePoint ou Google Sheets. O cliente abre sempre a versão mais recente. Deixe o link só para visualização.</small><input id=xl type=url inputmode=url placeholder="https://1drv.ms/x/..." value="${esc(E.excel||'')}"><button class=btn id=xs>Salvar link</button><p class=m id=xm></p></div><div class=s><h3>Arquivos do cliente</h3><small>Tudo que você enviar aparece na aba Arquivos dele. Planilhas Excel abrem direto no app.</small><input type=file id=up multiple><div id=fl></div><div id=vw></div></div><div class=s><h3>Importar fotografia do Excel</h3><small>Lê a aba "Fotografia do mês" e substitui os blocos da planilha.</small><input type=file id=imp accept=".xlsx,.xls"></div>`};
+  shell(TB(),'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button><p class=m id=pc></p><div class=seg>${tabs.map(([k,l])=>`<button data-aba=${k} class="${aba===k?'on':''}">${l}</button>`).join('')}</div>${corpo[aba]()}`);
+  bindOut();$('#back').onclick=()=>go('cli');verCons();
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(MSG){sb.removeChannel(MSG);MSG=null}draw()});
+  if(aba==='plan'){bindModo(()=>E,nome,draw);
+   if(MODO==='app'){bindPat(v=>{E.pat={ini:+v.ini||0,mes:+v.mes||0,meses:+v.meses||0,taxa:+v.taxa||0};save()})}}
+  if(aba==='evo')$('#mk').onclick=()=>{marcar(E);save();draw()};
+  if(aba==='msg')bindMsg(id);
+  if(aba==='files'){showFiles($('#fl'),id,true);
+   $('#xs').onclick=()=>{const v=$('#xl').value.trim(),l=v?linkExcel(v):'';
+    if(v&&!l)return $('#xm').textContent='Link não aceito. Use um endereço https do OneDrive, SharePoint ou Google Sheets.';
+    E.excel=l;save();$('#xm').textContent=l?'Link salvo ✓ O cliente já vê o botão.':'Link removido.'};
+   $('#up').onchange=async e=>{for(const f of e.target.files)await BK().upload(id+'/'+Date.now()+'_'+f.name.normalize('NFD').replace(/[^\w.\-]+/g,'_'),f);showFiles($('#fl'),id,true)};
+   $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const wb=XLSX.read(await f.arrayBuffer());const imp=importFoto(wb.Sheets[wb.SheetNames.find(n=>/fotografia/i.test(n))||wb.SheetNames[0]]);
+    SEC.forEach(([k])=>imp[k]&&E[k].forEach(r=>apagados.add(r.id)));E=norm({...E,...imp});aba='plan';draw();save()}}
   const m=$('main');
-  m.oninput=e=>{const t=e.target,q=t.dataset;
-   if(q.k)D[q.k][q.i][q.f]=t.value;else if(q.pl!==undefined)D.plano[q.pl].t=t.value;else return;
-   $('#sum').innerHTML=summary(D);save()};
-  m.onchange=e=>{const q=e.target.dataset;if(q.pd!==undefined){D.plano[q.pd].done=e.target.checked;save()}
-   else if(q.mv){const[k,i]=q.mv.split(':'),it=D[k].splice(+i,1)[0];D[e.target.value].push(it);draw();save()}};
+  m.oninput=e=>{const x=e.target,q=x.dataset;
+   if(q.k)E[q.k][q.i][q.f]=x.value;else if(q.pl!==undefined)E.plano[q.pl].t=x.value;else return;
+   if($('#sum'))$('#sum').innerHTML=summary(E);refreshGrid(E);save()};
+  m.onchange=e=>{const q=e.target.dataset;if(q.pd!==undefined){E.plano[q.pd].done=e.target.checked;save()}};
+  m.addEventListener('focusout',()=>setTimeout(redrawSafe,200));
   m.onclick=e=>{const q=e.target.dataset;
-   if(q.em){EM=q.em;draw()}
-   else if(q.addg){D[$('#gnk').value].push({n:'',v:''});draw()}
-   else if(q.add){q.add==='plano'?D.plano.push({t:'',done:false}):D[q.add].push({n:'',v:''});draw()}
-   else if(q.del){const[k,i]=q.del.split(':');D[k].splice(+i,1);draw();save()}}};
- draw()}
+   if(q.add){if(q.add==='plano')E.plano.push({t:'',done:false});else E[q.add].push({id:uid(),n:'',v:''});save();draw()}
+   else if(q.del){const[k,i]=q.del.split(':'),[r]=E[k].splice(+i,1);if(r?.id)apagados.add(r.id);save();draw()}}};
+ const ch=sb.channel('e'+id+uid()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'snapshots',filter:'client_id=eq.'+id},p=>{
+  const novo=p.new.updated_at;if(VER&&Date.parse(novo)<=Date.parse(VER))return;
+  if(saving)return; // o próprio salvamento detecta o conflito
+  E=dirty?merge(E,norm(p.new.data),apagados):norm(p.new.data);VER=novo;pend=true;redrawSafe()}).subscribe();
+ CH.push(ch);STOP=()=>alive=false;
+ draw();ouvir(verCons)}
 
 boot().catch(e=>{app.innerHTML='<main><h3>Erro ao iniciar</h3><p class=m>'+esc(e.message||e)+'</p></main>'});
 </script></body></html>
