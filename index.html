@@ -66,6 +66,12 @@ button:active{transform:scale(.97)}
 .tk p{white-space:pre-wrap;margin:8px 0}
 .tag{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
 .tag.aberto{background:#ffe9b8}.tag.resolvido{background:var(--lime)}
+.sem{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;flex:none;vertical-align:middle}
+.cli{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 2px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.selo{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--lime);color:var(--t);font-size:13.5px;font-weight:800}
+.mbar.meta u{transition:width .6s ease}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(92vw,460px);display:flex;gap:4px;padding:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--l);border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.14);z-index:9}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0;min-width:0;background:none;color:var(--m);font-size:10px}
@@ -121,7 +127,7 @@ const SEC=[
 ['fixas','Fixas (mensal)','Gastos que se repetem todo mês.'],
 ['variaveis','Variáveis (semanal)','Gastos que mudam. O valor é por semana e o app multiplica por 4.'],
 ['sazonais','Sazonais (anual)','Gastos de uma vez por ano. O app divide por 12 para você se preparar.']];
-const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],proxima:{data:'',hora:'',obs:''},hist:[],excel:'',pat:{ini:0,mes:0,meses:240,taxa:4}});
+const EMPTY=()=>({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],plano:[],proxima:{data:'',hora:'',obs:''},hist:[],meta:{n:'',alvo:0,guardado:0,ganhou:''},excel:'',pat:{ini:0,mes:0,meses:240,taxa:4}});
 const sum=a=>(a||[]).reduce((s,x)=>s+(+x.v||0),0);
 let D;
 
@@ -129,6 +135,17 @@ function calc(d){const e=sum(d.entradas),c=sum(d.compromissos),f=sum(d.fixas),v=
 function patrim(p){const n=+p.meses||0,i=Math.pow(1+(+p.taxa||0)/100,1/12)-1,P=+p.ini||0,A=+p.mes||0;if(!i)return P+A*n;const g=Math.pow(1+i,n);return P*g+A*(g-1)/i}
 
 function donut(P,tot){let o=0;return `<svg viewBox="0 0 36 36" width=104 height=104><circle cx=18 cy=18 r=15.9155 fill=none stroke="#ececec" stroke-width=4.5 />${P.map(p=>{const v=p[1]>0?p[1]/tot*100:0,e=`<circle cx=18 cy=18 r=15.9155 fill=none stroke="${p[2]}" stroke-width=4.5 stroke-dasharray="${v} ${100-v}" stroke-dashoffset="${-o}" transform="rotate(-90 18 18)"/>`;o+=v;return e}).join('')}</svg>`}
+function metaCard(d){
+ const m=d.meta||{},alvo=+m.alvo||0;if(!m.n||!(alvo>0))return '';
+ const g=Math.max(0,+m.guardado||0),p=Math.min(100,g/alvo*100),ok=g>=alvo;
+ return `<div class=s><h3>🎯 Minha meta: ${esc(m.n)}</h3><small>${brl(g)} de ${brl(alvo)}</small>
+ <div class="mbar meta" role=progressbar aria-valuemin=0 aria-valuemax=100 aria-valuenow="${p.toFixed(0)}"><u style="width:${p}%;background:${ok?'#22c55e':'var(--blue)'}"></u></div>
+ <div>${ok?'Meta batida 🎉':`Faltam <b>${brl(alvo-g)}</b>`} · <b>${p.toFixed(0)}%</b></div></div>`}
+function selos(d){
+ const k=calc(d),m=d.meta||{},L=[];
+ if(+m.alvo>0&&+m.guardado>=+m.alvo)L.push('🏆 Meta batida'+(m.ganhou?' em '+new Date(m.ganhou+'T12:00').toLocaleDateString('pt-BR'):''));
+ if(k.e>0&&k.m>=20)L.push('🛡️ Margem de segurança');
+ return L.length?`<div class=chips>${L.map(x=>`<span class=selo>${x}</span>`).join('')}</div>`:''}
 function summary(d){
  const k=calc(d),tot=Math.max(k.e,k.c+k.f+k.v+k.s)||1,ok=k.m>=20;
  const P=[['🧾','Compromissos',k.c,'#f59e0b','#fff1d6'],['🏠','Fixas',k.f,'#14b8a6','#d9f5f0'],['🛒','Variáveis',k.v,'#8b5cf6','#ebe3ff'],['🗓️','Sazonais',k.s,'#3b82f6','#dcebff']];
@@ -136,6 +153,7 @@ function summary(d){
  return `<div class=hero><small>${k.sob>=0?'Sobra no mês 🎉':'Falta no mês ⚠️'}</small><div class=num>${brl(Math.abs(k.sob))}</div><span class=pill>Entram ${brl(k.e)} por mês</span></div>
  <div class=g2><div class=s><h3>Para onde vai o dinheiro</h3><div class=dn>${donut(parts,tot)}<div class=lgd>${P.map(p=>`<div><span style="font-weight:500"><b class=d style="background:${p[3]}"></b>${p[1]}</span><span>${brl(p[2])}</span></div>`).join('')}</div></div></div>
  <div class=s><h3>Margem de segurança</h3><small>A meta é guardar pelo menos 20% do que entra.</small><div class=mbar><u style="width:${Math.max(0,Math.min(100,k.m))}%;background:${ok?'#22c55e':'#f59e0b'}"></u><s></s></div><div>Hoje você está em <b>${k.m.toFixed(1)}%</b> ${ok?'✅ meta atingida':'· ainda abaixo da meta'}</div></div></div>
+ ${metaCard(d)}${selos(d)}
  <div class=tiles>${P.map(p=>`<div class=tile style="background:${p[4]}"><span>${p[0]}</span><small>${p[1]} / mês</small><b>${brl(p[2])}</b></div>`).join('')}</div>`}
 
 function patCard(p){return `<div class=s><h3>Simulador de patrimônio</h3><small>Mexa nos valores e veja quanto pode acumular.</small>
@@ -150,7 +168,7 @@ function bindPat(cb){const v=()=>({ini:$('#pi').value,mes:$('#pm').value,meses:$
 
 // ===== Dados =====
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const norm=d=>{d={...EMPTY(),...(d||{})};SEC.forEach(([k])=>d[k]=(d[k]||[]).map(r=>r.id?r:{...r,id:uid()}));return d};
+const norm=d=>{d={...EMPTY(),...(d||{})};SEC.forEach(([k])=>d[k]=(d[k]||[]).map(r=>r.id?r:{...r,id:uid()}));d.meta={...EMPTY().meta,...(d.meta||{})};return d};
 const MULT={entradas:1,compromissos:1,fixas:1,variaveis:4,sazonais:1/12};
 const hoje=()=>new Date().toLocaleDateString('sv-SE');
 
@@ -631,19 +649,24 @@ function clientContas(){
  bindOut();contasBox($('#cx'),ME.id)}
 
 async function adminList(){
- const{data}=await sb.from('profiles').select('id,nome,email').eq('role','client').order('nome');
- shell(TB(),'cli',`${hdr('Clientes')}<div class=s><h3>Convidar cliente</h3><small>Cada código vale para um cadastro, por 7 dias.</small><button class=btn id=gc>Gerar código de convite</button><div id=cod></div></div>${cardBackup()}${(data||[]).map(c=>`<button class=ghost data-id="${c.id}" data-n="${esc(c.nome)}">${esc(c.nome)}</button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}`);
+ const[{data},{data:S}]=await Promise.all([sb.from('profiles').select('id,nome,email').eq('role','client').order('nome'),sb.from('snapshots').select('client_id,data')]);
+ const SM={};(S||[]).forEach(x=>{const k=calc(norm(x.data));SM[x.client_id]=k.e>0?k.m:null});
+ const cor=m=>m==null?'#c4c4c4':m<0?'#ef4444':m<20?'#f59e0b':'#22c55e';
+ const nz=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ shell(TB(),'cli',`${hdr('Clientes')}<div class=s><h3>Convidar cliente</h3><small>Cada código vale para um cadastro, por 7 dias.</small><button class=btn id=gc>Gerar código de convite</button><div id=cod></div></div>${cardBackup()}<input id=bc type=search placeholder="🔍 Buscar cliente" aria-label="Buscar cliente"><div class=leg><small><b class=sem style="background:#22c55e"></b>margem 20%+</small><small><b class=sem style="background:#f59e0b"></b>abaixo de 20%</small><small><b class=sem style="background:#ef4444"></b>faltando</small><small><b class=sem style="background:#c4c4c4"></b>sem dados</small></div><div id=lc>${(data||[]).map(c=>`<button class="ghost cli" data-id="${c.id}" data-n="${esc(c.nome)}" data-b="${esc(nz(c.nome+' '+(c.email||'')))}"><span><b class=sem style="background:${cor(SM[c.id])}"></b>${esc(c.nome)}</span><small>${SM[c.id]==null?'—':SM[c.id].toFixed(0)+'%'}</small></button>`).join('')||'<p class=m>Nenhum cliente ainda. Eles aparecem aqui assim que criarem a conta pelo link do app.</p>'}</div><p class=m id=nb hidden>Nenhum cliente encontrado.</p>`);
  bindOut();bindBackup();
  $('#gc').onclick=async()=>{const{data,error}=await sb.rpc('mf_criar_convite');
   if(error)return $('#cod').innerHTML=`<p class=down>Erro: ${esc(error.message)}</p>`;
   $('#cod').innerHTML=`<p class=big>${esc(data)}</p><button class=ghost id=cp>Copiar convite</button>`;
   $('#cp').onclick=async()=>{const t=`Seu código de convite para o Minha Fotografia: ${data}\nCrie o cadastro em ${location.origin+location.pathname}`;
    try{await navigator.clipboard.writeText(t);$('#cp').textContent='Copiado ✓'}catch{prompt('Copie o convite:',t)}}};
- document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n))}
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editClient(b.dataset.id,b.dataset.n));
+ $('#bc').oninput=e=>{const q=nz(e.target.value.trim());let n=0;document.querySelectorAll('#lc [data-id]').forEach(b=>{const ok=!q||b.dataset.b.includes(q);b.hidden=!ok;if(ok)n++});$('#nb').hidden=n>0}}
 
 function editor(D){
  return SEC.map(([k,t,h])=>`<div class=s><h3>${t}</h3><small>${h}</small>${D[k].map((r,i)=>`<div class=row><input value="${esc(r.n)}" data-k=${k} data-i=${i} data-f=n placeholder="Nome"><input type=number inputmode=decimal value="${r.v??''}" data-k=${k} data-i=${i} data-f=v placeholder="0"><button data-del="${k}:${i}" aria-label="Remover">✕</button></div>`).join('')}<button class=ghost data-add=${k}>+ Adicionar linha</button></div>`).join('')
  +`<div class=s><h3>Plano de ação</h3><small>Marque quando o cliente cumprir.</small>${D.plano.map((p,i)=>`<div class=pl><input type=checkbox data-pd=${i} ${p.done?'checked':''}><input value="${esc(p.t)}" data-pl=${i} placeholder="Próximo passo"><button class=link data-del="plano:${i}">✕</button></div>`).join('')}<button class=ghost data-add=plano>+ Adicionar passo</button></div>`
+ +`<div class=s><h3>🎯 Meta do cliente</h3><small>Aparece para o cliente como barra de progresso. Ao chegar em 100%, ele ganha o selo.</small><input value="${esc(D.meta.n)}" data-mt=n maxlength=60 placeholder="Nome da meta (ex.: reserva de emergência)"><label>Valor da meta (R$)<input type=number inputmode=decimal value="${D.meta.alvo||''}" data-mt=alvo placeholder="0"></label><label>Já guardado (R$)<input type=number inputmode=decimal value="${D.meta.guardado||''}" data-mt=guardado placeholder="0"></label></div>`
  +patCard(D.pat)}
 
 // Junta o que veio do servidor com o que ainda não foi salvo (não perde lançamento do cliente)
@@ -704,7 +727,7 @@ async function editClient(id,nome,aba='plan'){
     SEC.forEach(([k])=>imp[k]&&E[k].forEach(r=>apagados.add(r.id)));E=norm({...E,...imp});aba='plan';draw();save()}}
   const m=$('main');
   m.oninput=e=>{const x=e.target,q=x.dataset;
-   if(q.k)E[q.k][q.i][q.f]=x.value;else if(q.pl!==undefined)E.plano[q.pl].t=x.value;else return;
+   if(q.k)E[q.k][q.i][q.f]=x.value;else if(q.pl!==undefined)E.plano[q.pl].t=x.value;else if(q.mt){E.meta[q.mt]=q.mt==='n'?x.value:(+x.value||0);const a=+E.meta.alvo||0;E.meta.ganhou=(a>0&&+E.meta.guardado>=a)?(E.meta.ganhou||hoje()):''}else return;
    if($('#sum'))$('#sum').innerHTML=summary(E);refreshGrid(E);save()};
   m.onchange=e=>{const q=e.target.dataset;if(q.pd!==undefined){E.plano[q.pd].done=e.target.checked;save()}};
   m.addEventListener('focusout',()=>setTimeout(redrawSafe,200));
