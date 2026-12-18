@@ -99,6 +99,9 @@ nav button{position:relative}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:min(560px,100%);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .nota{border-bottom:1px dashed var(--l);padding:8px 0}.nota p{margin:0 0 4px;white-space:pre-wrap}
+.pg{height:12px;border-radius:7px;background:var(--l);overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:#16a34a}
+input[type=checkbox]{width:auto;display:inline-block;margin:0 8px 0 0;vertical-align:middle}
+nav button{font-size:9.5px;padding-left:1px;padding-right:1px}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -398,15 +401,15 @@ async function boot(){
  ME=p;botMenu(true)}
 
 let CH=[],ME,STOP;
-const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['evo','Evolução','📈'],['msg','Mensagens','💬'],['arq','Arquivos','📁'],['sup','Chamado','🎫']],ST=[['bot','Início','🤖'],['cli','Clientes','👥'],['agenda','Agenda','📅'],['inbox','Mensagens','💬']],AT=[...ST,['sup','Chamado','🎫']],OT=[...ST,['sup','Chamados','🎫']];
+const CT=[['bot','Início','🤖'],['fotos','Planilha','📊'],['contas','Contas','💳'],['evo','Evolução','📈'],['msg','Mensagens','💬'],['arq','Arquivos','📁'],['sup','Chamado','🎫']],ST=[['bot','Início','🤖'],['cli','Clientes','👥'],['agenda','Agenda','📅'],['inbox','Mensagens','💬']],AT=[...ST,['sup','Chamado','🎫']],OT=[...ST,['sup','Chamados','🎫']];
 const TB=()=>ME.role==='client'?CT:ME.role==='owner'?OT:AT;
 const clean=()=>{STOP&&STOP();STOP=null;CH.forEach(c=>sb.removeChannel(c));CH=[];MSG=null};
 function shell(tabs,cur,body){
  app.innerHTML=`<main>${body}</main><nav>${tabs.map(([k,l,i])=>`<button data-t="${k}" class="${k===cur?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`;
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
  CUR=cur;iniciaBadges();pintaBadge();
- if(ME?.role==='client'){app.insertAdjacentHTML('beforeend','<button class=fab id=fab>💸 Gasto avulso</button>');$('#fab').onclick=()=>abrirAvulso(cur)}}
-function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,arq:clientArq,sup:()=>ME.role==='owner'?chamados():chamadoForm(),cli:adminList,evo:clientEvo,msg:clientMsg,inbox,cons:clientCons,agenda:agendaRicardo})[t]()}
+ if(ME?.role==='client'&&cur!=='contas'){app.insertAdjacentHTML('beforeend','<button class=fab id=fab>💸 Gasto avulso</button>');$('#fab').onclick=()=>abrirAvulso(cur)}}
+function go(t){clean();({bot:()=>botMenu(),fotos:clientFotos,contas:clientContas,arq:clientArq,sup:()=>ME.role==='owner'?chamados():chamadoForm(),cli:adminList,evo:clientEvo,msg:clientMsg,inbox,cons:clientCons,agenda:agendaRicardo})[t]()}
 
 function clientFotos(){
  clientLive('fotos',d=>`${hdr('Olá, '+ME.nome.split(' ')[0]+'!')}<small>Acompanhe aqui, ao vivo, tudo o que você e o Ricardo atualizam.</small><div class=s id=cons></div>${modoBar()}${lancForm()}${MODO==='planilha'?grid(d,false):view(d)}<div id=av></div>${meus(d)}${WHATS?`<a href="https://wa.me/${WHATS}"><button style="width:100%;margin-top:16px">Falar pelo WhatsApp</button></a>`:''}`,
@@ -520,7 +523,7 @@ async function bindNotas(cid){
  load()}
 
 // ===== Backup do banco de dados =====
-const TAB_BK=['profiles','snapshots','mensagens','consultas','agenda_dias','tickets','mf_gastos_avulsos','mf_notas','mf_leituras'];
+const TAB_BK=['profiles','snapshots','mensagens','consultas','agenda_dias','tickets','mf_gastos_avulsos','mf_notas','mf_leituras','mf_dividas','mf_parcelas','mf_nomes'];
 const ultimoBackup=()=>{let q=null;try{q=localStorage.getItem('mf_ultimo_backup')}catch{}
  if(!q)return '<span class=down>Você ainda não fez nenhum backup neste aparelho.</span>';
  const dias=Math.floor((Date.now()-Date.parse(q))/864e5);
@@ -545,13 +548,87 @@ function bindBackup(){$('#bkj').onclick=()=>fazerBackup('json');$('#bkx').onclic
 // ===== Esqueci a senha (por código do Ricardo) =====
 async function resetFlow(){
  await bot('Sem problema! Peça ao Ricardo um código de redefinição. Primeiro, qual é o seu nome e sobrenome?');const n=await ask('Nome e sobrenome');
- await bot('Digite o código que o Ricardo te passou.');const c=(await ask('Código')).toUpperCase().replace(/\s/g,'');
+ await bot('Digite o código que o Ricardo te passou.');const c=(await ask('Código')).toUpperCase().replace(/\s/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
  await bot('Agora escolha uma nova senha com pelo menos 6 caracteres.');let p=await ask('Nova senha','password');
  while(p.length<6){await bot('Essa senha ficou curta. Use 6 ou mais caracteres.');p=await ask('Nova senha','password')}
  const r=await fetch(URL_SB.trim()+'/functions/v1/reset-senha',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY.trim(),Authorization:'Bearer '+KEY.trim()},body:JSON.stringify({email:mail(n),codigo:c,senha:p})}).then(x=>x.json()).catch(()=>({erro:'rede'}));
  if(r.ok){await bot('Senha redefinida! ✅ Agora faça o seu login.');return loginFlow()}
  await bot(r.erro==='rede'?'Não consegui falar com o servidor. Tente de novo em instantes.':'Código inválido ou vencido. Peça um novo ao Ricardo.');
  return (await chips(['Tentar de novo','Voltar ao início']))?botStart():resetFlow()}
+
+
+// ===== Contas: pendentes, histórico e dívidas parceladas =====
+let CTAB='pend';
+const hojeISO=()=>new Date().toLocaleDateString('sv-SE');
+const dBR=d=>d?d.split('-').reverse().join('/'):'';
+const mesBR=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR',{month:'short',year:'2-digit'}).replace('.',''):'';
+function addMes(d,n){const[y,m,dia]=d.split('-').map(Number);const t=new Date(y,m-1+n,1);const ult=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(dia,ult));return t.toLocaleDateString('sv-SE')}
+const somaP=a=>a.reduce((s,p)=>s+(+p.valor||0),0);
+
+async function contasBox(el,uid){
+ let DV=[],PA=[],NM=[],SN={};
+ const typing=()=>el.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea');
+ const load=async()=>{
+  const[a,b,c,d]=await Promise.all([
+   sb.from('mf_dividas').select('*').eq('client_id',uid).order('created_at'),
+   sb.from('mf_parcelas').select('*').eq('client_id',uid).order('vencimento'),
+   sb.from('mf_nomes').select('*').eq('client_id',uid).order('nome'),
+   sb.from('snapshots').select('data').eq('client_id',uid).maybeSingle()]);
+  if(a.error||b.error){el.innerHTML=`<div class=s><p class=m>Não foi possível carregar as contas (${esc((a.error||b.error).message)}). Rode o supabase-contas.sql no Supabase.</p></div>`;return}
+  DV=a.data||[];PA=b.data||[];NM=c.data||[];SN=d.data?.data||{};draw()};
+ const draw=()=>{
+  const hoje=hojeISO(),mes=hoje.slice(0,7),dv=Object.fromEntries(DV.map(x=>[x.id,x])),PV=PA.filter(p=>dv[p.divida_id]);
+  const k=calc({entradas:[],compromissos:[],fixas:[],variaveis:[],sazonais:[],...SN});
+  const doMes=PV.filter(p=>p.vencimento.slice(0,7)===mes),totMes=somaP(doMes),pagoMes=somaP(doMes.filter(p=>p.pago));
+  const extra=somaP(doMes.filter(p=>!dv[p.divida_id].na_planilha)),pct=k.e?totMes/k.e*100:0,sobDepois=k.sob-extra;
+  const pend=PV.filter(p=>!p.pago).sort((a,b)=>a.vencimento<b.vencimento?-1:1),hist=PV.filter(p=>p.pago).sort((a,b)=>(b.pago_em||b.vencimento)>(a.pago_em||a.vencimento)?1:-1);
+  const resumo=`<div class=hero><small>Parcelas de ${new Date().toLocaleDateString('pt-BR',{month:'long'})}</small><div class=num>${brl(totMes)}</div><small>${brl(pagoMes)} já pago · falta ${brl(totMes-pagoMes)}${k.e?` · ${pct.toFixed(0)}% da sua renda`:''}</small></div>
+   ${k.e?`<div class=s><h3>📉 Impacto no seu mês</h3><small>Sobra da planilha: <b>${brl(k.sob)}</b></small><div class=big>${brl(sobDepois)}</div><small>é o que sobra depois destas parcelas${extra<totMes?' (as marcadas como "já estão na planilha" não são descontadas de novo)':''}.</small></div>`:''}`;
+  const seg=`<div class=seg>${[['pend','⏳ Pendentes'],['hist','✅ Histórico'],['div','📋 Dívidas']].map(([c,l])=>`<button data-ct="${c}" class="${CTAB===c?'on':''}">${l}</button>`).join('')}</div>`;
+  let corpo='';
+  if(CTAB==='pend')corpo=`<div class=s><h3>⏳ A pagar (${pend.length})</h3>${pend.slice(0,60).map(p=>{const d=dv[p.divida_id],at=p.vencimento<hoje;
+    return `<div class=r><span><b>${esc(d.nome)}</b> <small>parcela ${p.numero}/${d.total_parcelas}</small><br><small${at?' class=down':''}>${at?'Atrasada · ':''}vence ${dBR(p.vencimento)}</small></span><span style="text-align:right"><b>${brl(p.valor)}</b><br><button class=btn style="padding:6px 12px;margin-top:4px" data-pg="${p.id}">Paguei ✓</button></span></div>`}).join('')||'<p class=m>Nada pendente. 🎉</p>'}${pend.length>60?'<small>Mostrando as 60 primeiras.</small>':''}</div>`;
+  else if(CTAB==='hist')corpo=`<div class=s><h3>✅ Já paguei</h3><small>Total pago: <b>${brl(somaP(hist))}</b> em ${hist.length} parcela(s)</small>${hist.slice(0,100).map(p=>{const d=dv[p.divida_id];
+    return `<div class=r><span><b>${esc(d.nome)}</b> <small>parcela ${p.numero}/${d.total_parcelas}</small><br><small>pago em ${dBR(p.pago_em||p.vencimento)}</small></span><span style="text-align:right"><b>${brl(p.valor)}</b><br><button class=link data-un="${p.id}">Desfazer</button></span></div>`}).join('')||'<p class=m>Nada pago ainda.</p>'}</div>`;
+  else corpo=`${DV.map(d=>{const ps=PA.filter(p=>p.divida_id===d.id),pg=ps.filter(p=>p.pago).length,rest=ps.length-pg,falta=somaP(ps.filter(p=>!p.pago)),pc=ps.length?pg/ps.length*100:0;
+    return `<div class=s><h3>${esc(d.nome)}</h3><small>${brl(d.valor_parcela)} × ${d.total_parcelas} parcelas = ${brl(d.valor_parcela*d.total_parcelas)}</small><div class=pg><i style="width:${pc}%"></i></div><div>${rest?`<b>${pg}/${ps.length}</b> pagas · falta <b>${brl(falta)}</b> (${rest} parcela${rest>1?'s':''}) · termina em ${mesBR(ps[ps.length-1]?.vencimento)}`:'✅ Quitada'}</div><label style="display:block;margin-top:8px"><input type=checkbox data-np="${d.id}" ${d.na_planilha?'checked':''}> Já está nos Compromissos da planilha</label><button class=link data-dd="${d.id}">Apagar dívida</button></div>`}).join('')||'<p class=m>Nenhuma dívida cadastrada ainda.</p>'}
+   <div class=s><h3>➕ Nova dívida ou conta</h3><small>Para uma conta única, use 1 parcela. O nome fica salvo para as próximas vezes.</small>
+   <input id=dn list=dnl maxlength=60 placeholder="Nome (ex.: Parcela irmã)" autocomplete=off><datalist id=dnl>${NM.map(n=>`<option value="${esc(n.nome)}">`).join('')}</datalist>
+   <div>${NM.map(n=>`<button class=chip data-nm="${esc(n.nome)}">${esc(n.nome)}</button>`).join('')}</div>
+   <label>Valor de cada parcela (R$)<input id=dv type=number step=0.01 min=0 inputmode=decimal></label>
+   <label>Nº total de parcelas<input id=dt type=number min=1 max=360 inputmode=numeric></label>
+   <label>Quantas você já pagou<input id=dp type=number min=0 value=0 inputmode=numeric></label>
+   <label>Vencimento da próxima parcela<input id=dd type=date value="${hoje}"></label>
+   <p class=m id=dprev></p><button class=btn id=dsalvar>Salvar dívida</button><p class=m id=derr></p>
+   ${NM.length?`<details><summary>Nomes salvos</summary>${NM.map(n=>`<div class=r><span>${esc(n.nome)}</span><button class=link data-nx="${n.id}">Remover</button></div>`).join('')}</details>`:''}</div>`;
+  el.innerHTML=resumo+seg+corpo;
+  if(CTAB==='div'){const pv=()=>{const v=+$('#dv').value,n=Math.round(+$('#dt').value),p=Math.round(+$('#dp').value||0);
+    $('#dprev').textContent=v>0&&n>0?`Total ${brl(v*n)} · falta ${brl(v*Math.max(n-p,0))} (${Math.max(n-p,0)} parcelas)`:''};
+   ['dv','dt','dp'].forEach(i=>$('#'+i).oninput=pv)}};
+ el.onclick=async e=>{const q=e.target.dataset;
+  if(q.ct){CTAB=q.ct;draw()}
+  else if(q.pg){await sb.from('mf_parcelas').update({pago:true,pago_em:hojeISO()}).eq('id',q.pg);load()}
+  else if(q.un){await sb.from('mf_parcelas').update({pago:false,pago_em:null}).eq('id',q.un);load()}
+  else if(q.nm){$('#dn').value=q.nm}
+  else if(q.nx){await sb.from('mf_nomes').delete().eq('id',q.nx);load()}
+  else if(q.dd){if(!confirm('Apagar esta dívida e todas as parcelas dela?'))return;await sb.from('mf_dividas').delete().eq('id',q.dd);load()}
+  else if(e.target.id==='dsalvar'){
+   const nome=$('#dn').value.trim(),v=+$('#dv').value,n=Math.round(+$('#dt').value),p=Math.round(+$('#dp').value||0),venc=$('#dd').value;
+   if(!nome||!(v>0)||!(n>=1&&n<=360)||p<0||p>n||!venc)return $('#derr').textContent='Preencha o nome, o valor, o nº de parcelas (1 a 360), quantas já pagou (não pode passar do total) e o próximo vencimento.';
+   const b=e.target;b.disabled=true;
+   const{data:dv,error}=await sb.from('mf_dividas').insert({client_id:uid,nome,valor_parcela:v,total_parcelas:n,primeiro_venc:addMes(venc,-p)}).select().single();
+   if(error){b.disabled=false;return $('#derr').textContent='Não foi possível salvar: '+error.message}
+   const rows=[];for(let i=1;i<=n;i++){const vc=addMes(venc,i-p-1);rows.push({divida_id:dv.id,client_id:uid,numero:i,vencimento:vc,valor:v,pago:i<=p,pago_em:i<=p?vc:null})}
+   const r=await sb.from('mf_parcelas').insert(rows);
+   if(r.error){await sb.from('mf_dividas').delete().eq('id',dv.id);b.disabled=false;return $('#derr').textContent='Não foi possível criar as parcelas: '+r.error.message}
+   if(!NM.some(x=>x.nome.toLowerCase()===nome.toLowerCase()))await sb.from('mf_nomes').insert({client_id:uid,nome});
+   CTAB='pend';load()}};
+ el.onchange=async e=>{const q=e.target.dataset;if(q.np){await sb.from('mf_dividas').update({na_planilha:e.target.checked}).eq('id',q.np);load()}};
+ await load();
+ CH.push(sb.channel('ct'+uid).on('postgres_changes',{event:'*',schema:'public',table:'mf_parcelas',filter:'client_id=eq.'+uid},()=>{if(!typing())load()}).subscribe())}
+function clientContas(){
+ shell(CT,'contas',`${hdr('Contas')}<small>Veja o que você já pagou, o que ainda falta e quanto isso pesa no seu mês.</small><div id=cx></div>`);
+ bindOut();contasBox($('#cx'),ME.id)}
 
 async function adminList(){
  const{data}=await sb.from('profiles').select('id,nome,email').eq('role','client').order('nome');
@@ -599,11 +676,12 @@ async function editClient(id,nome,aba='plan'){
  const redrawSafe=()=>{if(pend&&alive&&!typing()&&(aba==='plan'||aba==='evo')){pend=false;draw()}};
  const verCons=async()=>{const r=await proxima(id);if(alive&&$('#pc'))$('#pc').innerHTML=`📅 Próxima consulta: <b>${textoCons(r)}</b>${r.fechado?' <span class=down>(dia fechado)</span>':''}`};
  const draw=()=>{
-  const tabs=[['plan','Planilha'],['evo','Evolução'],['msg','Mensagens'],['files','Arquivos'],['notas','🔒 Notas']];
+  const tabs=[['plan','Planilha'],['evo','Evolução'],['msg','Mensagens'],['contas','💳 Contas'],['files','Arquivos'],['notas','🔒 Notas']];
   const corpo={
    plan:()=>`${modoBar()}<p class=m id=st>${status}</p>${MODO==='planilha'?grid(E,true):editor(E)+`<div style="margin-top:20px"><small>Assim o cliente está vendo:</small><div id=sum>${summary(E)}</div></div>`}<div id=av></div>`,
    evo:()=>`<p class=m id=st>${status}</p><button class=btn id=mk>📌 Marcar evolução de hoje</button>${evolucao(E)}`,
    msg:()=>msgBox(),
+   contas:()=>`<div id=cx></div>`,
    notas:()=>`<div class=s><h3>🔒 Notas privadas</h3><small>Só você vê. O cliente nunca tem acesso a isto.</small><textarea id=nt rows=3 maxlength=2000 placeholder="Anotação sobre este cliente"></textarea><button class=btn id=na>Salvar nota</button><p class=m id=nm></p><div id=nl></div></div>`,
    files:()=>`<p class=m id=st>${status}</p><div class=s><h3>Fotografia ao vivo no Excel</h3><small>Cole o link de compartilhamento do arquivo no OneDrive, SharePoint ou Google Sheets. O cliente abre sempre a versão mais recente. Deixe o link só para visualização.</small><input id=xl type=url inputmode=url placeholder="https://1drv.ms/x/..." value="${esc(E.excel||'')}"><button class=btn id=xs>Salvar link</button><p class=m id=xm></p></div><div class=s><h3>Arquivos do cliente</h3><small>Tudo que você enviar aparece na aba Arquivos dele. Planilhas Excel abrem direto no app.</small><input type=file id=up multiple><div id=fl></div><div id=vw></div></div><div class=s><h3>Importar fotografia do Excel</h3><small>Lê a aba "Fotografia do mês" e substitui os blocos da planilha.</small><input type=file id=imp accept=".xlsx,.xls"></div>`};
   shell(TB(),'cli',`${hdr(nome)}<button class=link id=back>← Clientes</button> <button class=link id=rs>🔑 Redefinir senha</button><div id=rsc></div><p class=m id=pc></p><div class=seg>${tabs.map(([k,l])=>`<button data-aba=${k} class="${aba===k?'on':''}">${l}</button>`).join('')}</div>${corpo[aba]()}`);
@@ -615,6 +693,7 @@ async function editClient(id,nome,aba='plan'){
   if(aba==='evo')$('#mk').onclick=()=>{marcar(E);save();draw()};
   if(aba==='msg')bindMsg(id);
   if(aba==='notas')bindNotas(id);
+  if(aba==='contas')contasBox($('#cx'),id);
   if(aba==='plan')cardAvulsos($('#av'),id,E);
   if(aba==='files'){showFiles($('#fl'),id,true);
    $('#xs').onclick=()=>{const v=$('#xl').value.trim(),l=v?linkExcel(v):'';
